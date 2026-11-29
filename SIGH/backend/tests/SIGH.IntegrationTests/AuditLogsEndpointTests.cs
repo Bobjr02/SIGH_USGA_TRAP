@@ -85,11 +85,11 @@ public class AuditLogsEndpointTests : IntegrationTestBase
         const string wrongPassword = "Senha-Errada-Que-Nao-Pode-Vazar-123";
         var client = Factory.CreateClient();
 
-        (await client.PostAsJsonAsync("/api/v1/auth/login", new { email = "admin@sigh.com", password = wrongPassword }))
+        (await client.PostAsJsonAsync("/api/v1/auth/login", new { email = "admin@sigh.test", password = wrongPassword }))
             .StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await client.PostAsJsonAsync("/api/v1/auth/login", new { email = "ninguem@sigh.com", password = wrongPassword }))
+        (await client.PostAsJsonAsync("/api/v1/auth/login", new { email = "ninguem@sigh.test", password = wrongPassword }))
             .StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        await AuthTestHelpers.LoginAsync(client, "admin@sigh.com", CustomWebApplicationFactory.DefaultPassword);
+        await AuthTestHelpers.LoginAsync(client, "admin@sigh.test", CustomWebApplicationFactory.DefaultPassword);
 
         await using var scope = Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<SighDbContext>();
@@ -108,7 +108,7 @@ public class AuditLogsEndpointTests : IntegrationTestBase
     {
         var client = Factory.CreateClient();
         for (var i = 0; i < 5; i++)
-            await client.PostAsJsonAsync("/api/v1/auth/login", new { email = "approver@sigh.com", password = "errada" });
+            await client.PostAsJsonAsync("/api/v1/auth/login", new { email = "approver@sigh.test", password = "errada" });
 
         await using var scope = Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<SighDbContext>();
@@ -119,7 +119,7 @@ public class AuditLogsEndpointTests : IntegrationTestBase
     [Fact]
     public async Task GetAuditLogs_WithoutAuditView_Returns403()
     {
-        using var client = await CreateClientAsync("unprivileged@sigh.com");
+        using var client = await CreateClientAsync("unprivileged@sigh.test");
 
         var response = await client.GetAsync("/api/v1/audit-logs");
 
@@ -129,7 +129,7 @@ public class AuditLogsEndpointTests : IntegrationTestBase
     [Fact]
     public async Task CreatingAnEntity_IsAuditedWithUserIpAndCorrelationId_AndCanBeFiltered()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/infraction-types")
         {

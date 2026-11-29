@@ -1,3 +1,4 @@
+* text=auto
 # Fim de linha fixo para os scripts funcionarem logo após o git clone, em qualquer sistema.
 *.sh   text eol=lf
 *.ps1  text eol=crlf

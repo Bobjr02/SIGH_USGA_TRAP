@@ -50,6 +50,17 @@ public static class OfficialManagementUnits
         All.Where(u => ManagementUnitCodes.IsValid(u.Code, prefix)).OrderBy(u => u.Code, ManagementUnitCodes.Comparer).ToList();
 
     /// <summary>
+    /// Texto de ajuda com os dois formatos aceitos ("TRAP ou TRAP seguido de 3 dígitos, como TRAP180"). O exemplo é a
+    /// primeira chave numerada da lista oficial da empresa (USGA010, TRAP180), nunca uma chave montada com o prefixo.
+    /// </summary>
+    public static string FormatHint(string prefix)
+    {
+        var example = ForPrefix(prefix).FirstOrDefault(u => u.Code.Length > prefix.Length)?.Code;
+        var hint = $"{prefix} ou {prefix} seguido de {ManagementUnitCodes.SuffixLength} dígitos";
+        return example is null ? hint : $"{hint}, como {example}";
+    }
+
+    /// <summary>
     /// Nomes das gerências da USGA antes da lista oficial (seed antigo e GERÊNCIA das planilhas de penalidades:
     /// "AGRÍCOLA URBANO" = USGA137). Continuam reconhecidos na importação do histórico.
     /// </summary>

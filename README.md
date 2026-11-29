@@ -298,7 +298,7 @@ Em desenvolvimento a API usa o Mailpit. Para ver os e-mails:
   senha usa "Esqueci minha senha". Registrado na auditoria (`Security.AccountSetupLinkSent`).
 - **Domínios**: contas novas só com e-mail `@usga.com.br` (`Auth:AllowedEmailDomains:0`, `:1`...; subdomínio não vale).
   A demonstração (`compose.app.yml`) aceita também os domínios fictícios dos testes (`demo.local`, `e2e.local`,
-  `sigh.local`, `sigh.test`); os testes de integração, `sigh.com`, `sigh.test` e `demo.local`. Vincular à empresa uma
+  `sigh.local`, `sigh.test`); os testes de integração, `sigh.test` e `demo.local`. Vincular à empresa uma
   conta que já existe não depende do domínio.
 - `POST /api/v1/auth/forgot-password` sempre responde a mesma mensagem (sem revelar se o e-mail existe), com rate limit
   próprio. O link (`/reset-password?token=...`) é de uso único, guardado como hash e vale `Auth:PasswordResetTokenMinutes`

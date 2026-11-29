@@ -19,7 +19,7 @@ namespace SIGH.IntegrationTests;
 /// </summary>
 public class RefreshTokenGraceWindowTests : IntegrationTestBase
 {
-    private const string Email = "admin@sigh.com";
+    private const string Email = "admin@sigh.test";
 
     public RefreshTokenGraceWindowTests(CustomWebApplicationFactory factory)
         : base(factory)

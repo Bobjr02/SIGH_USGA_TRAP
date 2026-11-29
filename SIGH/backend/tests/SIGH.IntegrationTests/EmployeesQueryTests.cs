@@ -64,7 +64,7 @@ public class EmployeesQueryTests : IntegrationTestBase
     private async Task<HttpClient> AdminAsync()
     {
         var client = Factory.CreateClient();
-        var (login, _) = await AuthTestHelpers.LoginAsync(client, "admin@sigh.com", CustomWebApplicationFactory.DefaultPassword);
+        var (login, _) = await AuthTestHelpers.LoginAsync(client, "admin@sigh.test", CustomWebApplicationFactory.DefaultPassword);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
         return client;
     }

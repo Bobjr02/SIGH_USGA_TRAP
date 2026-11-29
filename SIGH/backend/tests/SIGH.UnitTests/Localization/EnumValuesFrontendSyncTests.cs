@@ -89,7 +89,8 @@ public class EnumValuesFrontendSyncTests
             ["NotificationType"] = Strings(typeof(NotificationTypes)),
             ["NotificationPriority"] = Strings(typeof(NotificationPriorities)),
         };
-        return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n";
+        // NewLine fixo em LF: o padrão do .NET 9 é Environment.NewLine (CRLF no Windows) e o teste falhava fora do Linux.
+        return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true, NewLine = "\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n";
     }
 
     [Fact]

@@ -50,12 +50,12 @@ public class ForgotPasswordConstantPathTests
         var queue = new RecordingQueue();
         var service = CreateService(queue);
 
-        var known = await service.ForgotPasswordAsync(new ForgotPasswordRequest("  Admin@SIGH.com "));
-        var unknown = await service.ForgotPasswordAsync(new ForgotPasswordRequest("nao.existe@sigh.com"));
+        var known = await service.ForgotPasswordAsync(new ForgotPasswordRequest("  Admin@SIGH.test "));
+        var unknown = await service.ForgotPasswordAsync(new ForgotPasswordRequest("nao.existe@sigh.test"));
 
         known.Should().Be(unknown);
         known.Message.Should().Be(ForgotPasswordService.GenericMessage);
-        queue.Jobs.Select(j => j.Email).Should().Equal("admin@sigh.com", "nao.existe@sigh.com");
+        queue.Jobs.Select(j => j.Email).Should().Equal("admin@sigh.test", "nao.existe@sigh.test");
         queue.Jobs.Should().OnlyContain(j => j.IpAddress == "10.0.0.9");
     }
 
@@ -66,7 +66,7 @@ public class ForgotPasswordConstantPathTests
         queue.Setup(q => q.TryEnqueue(It.IsAny<PasswordResetRequestJob>())).Returns(false);
         var service = new ForgotPasswordService(queue.Object, Mock.Of<IRequestContext>(), Mock.Of<IDateTimeProvider>(), NullLogger<ForgotPasswordService>.Instance);
 
-        (await service.ForgotPasswordAsync(new ForgotPasswordRequest("x@sigh.com"))).Message.Should().Be(ForgotPasswordService.GenericMessage);
+        (await service.ForgotPasswordAsync(new ForgotPasswordRequest("x@sigh.test"))).Message.Should().Be(ForgotPasswordService.GenericMessage);
     }
 
     [Theory]
@@ -78,8 +78,8 @@ public class ForgotPasswordConstantPathTests
     public async Task TheWorker_DecidesWhetherToSendTheEmail(UserStatus? status, bool sends)
     {
         var users = new Mock<IUserRepository>();
-        var user = status is null ? null : new User { FullName = "Ana", Email = "ana@sigh.com", Status = status.Value };
-        users.Setup(u => u.GetByEmailAsync("ana@sigh.com", It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        var user = status is null ? null : new User { FullName = "Ana", Email = "ana@sigh.test", Status = status.Value };
+        users.Setup(u => u.GetByEmailAsync("ana@sigh.test", It.IsAny<CancellationToken>())).ReturnsAsync(user);
         var tokens = new Mock<IPasswordTokenService>();
         tokens.Setup(t => t.IssueAsync(It.IsAny<Guid>(), PasswordTokenPurpose.PasswordReset, It.IsAny<CancellationToken>(), "10.0.0.9")).ReturnsAsync("tok");
         tokens.Setup(t => t.LifetimeOf(PasswordTokenPurpose.PasswordReset)).Returns(TimeSpan.FromMinutes(30));
@@ -87,10 +87,10 @@ public class ForgotPasswordConstantPathTests
         var processor = new PasswordResetRequestProcessor(Mock.Of<IApplicationDbContext>(), users.Object, tokens.Object, outbox.Object,
             Mock.Of<ISecurityAuditLogger>(), Options.Create(new AppOptions { PublicBaseUrl = "https://sigh.test" }));
 
-        var sent = await processor.ProcessAsync(new PasswordResetRequestJob("ana@sigh.com", "10.0.0.9", DateTimeOffset.UtcNow));
+        var sent = await processor.ProcessAsync(new PasswordResetRequestJob("ana@sigh.test", "10.0.0.9", DateTimeOffset.UtcNow));
 
         sent.Should().Be(sends);
-        outbox.Verify(o => o.Enqueue("ana@sigh.com", It.Is<EmailContent>(c => c.TextBody.Contains("https://sigh.test/reset-password?token=tok"))),
+        outbox.Verify(o => o.Enqueue("ana@sigh.test", It.Is<EmailContent>(c => c.TextBody.Contains("https://sigh.test/reset-password?token=tok"))),
             sends ? Times.Once() : Times.Never());
     }
 }

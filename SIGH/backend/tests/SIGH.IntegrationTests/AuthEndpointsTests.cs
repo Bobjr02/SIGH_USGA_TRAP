@@ -16,7 +16,7 @@ namespace SIGH.IntegrationTests;
 /// </summary>
 public class AuthEndpointsTests : IntegrationTestBase
 {
-    private const string AdminEmail = "admin@sigh.com";
+    private const string AdminEmail = "admin@sigh.test";
 
     public AuthEndpointsTests(CustomWebApplicationFactory factory)
         : base(factory)

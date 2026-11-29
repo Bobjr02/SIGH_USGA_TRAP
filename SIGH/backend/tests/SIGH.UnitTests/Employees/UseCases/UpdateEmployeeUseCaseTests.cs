@@ -281,7 +281,7 @@ public class UpdateEmployeeUseCaseTests
         SetupEmployeeAndPrerequisites(companyId, unitId, jobTitleId, employeeId);
 
         _employeeRepositoryMock
-            .Setup(r => r.ExistsByCorporateEmailAsync("outro@sigh.com", employeeId, It.IsAny<CancellationToken>()))
+            .Setup(r => r.ExistsByCorporateEmailAsync("outro@sigh.test", employeeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         var request = new UpdateEmployeeRequest(
@@ -292,7 +292,7 @@ public class UpdateEmployeeUseCaseTests
             BirthDate: new DateOnly(1990, 5, 20),
             JobTitleId: jobTitleId,
             ManagementUnitId: unitId,
-            CorporateEmail: "outro@sigh.com"
+            CorporateEmail: "outro@sigh.test"
         );
 
         // Act

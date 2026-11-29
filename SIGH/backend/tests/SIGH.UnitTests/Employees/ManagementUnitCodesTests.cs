@@ -115,6 +115,33 @@ public class ManagementUnitCodesTests
         OfficialManagementUnits.Contains("TRAPAUT").Should().BeFalse("autônomos não fazem parte do SIGH");
     }
 
+    [Theory]
+    [InlineData("USGA", "USGA ou USGA seguido de 3 dígitos, como USGA010")]
+    [InlineData("TRAP", "TRAP ou TRAP seguido de 3 dígitos, como TRAP180")]
+    public void FormatHint_UsesTheFirstNumberedOfficialCodeOfTheCompany_AsTheExample(string prefix, string expected)
+    {
+        var hint = OfficialManagementUnits.FormatHint(prefix);
+
+        hint.Should().Be(expected);
+        var example = hint[(hint.LastIndexOf(' ') + 1)..];
+        OfficialManagementUnits.Find(example).Should().NotBeNull("o exemplo é uma chave da lista oficial, nunca uma montada com o prefixo");
+        OfficialManagementUnits.Find(example)!.CompanyCode.Should().Be(prefix);
+    }
+
+    [Fact]
+    public void FormatHint_OfAPrefixWithoutOfficialCodes_HasNoInventedExample()
+    {
+        OfficialManagementUnits.FormatHint("XPTO").Should().Be("XPTO ou XPTO seguido de 3 dígitos");
+    }
+
+    [Theory]
+    [InlineData("TRAP", "TRAP12", "TRAP180")]
+    [InlineData("USGA", "USGA12", "USGA010")]
+    public void InvalidFormatMessage_ShowsTheOfficialExampleOfTheCompany(string prefix, string code, string example)
+    {
+        EmployeeImportPlanner.InvalidFormatMessage(code, prefix).Should().EndWith($"como {example}.");
+    }
+
     [Fact]
     public void Company_OwnsOnlyCodesInItsTwoFormats()
     {

@@ -95,9 +95,8 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
                 ["JwtOptions:ExpiryInMinutes"] = "60",
                 ["Seed:AdminEmail"] = SeedAdminEmail,
                 // Domínios fictícios dos testes, além do @usga.com.br do appsettings.json (índice 0).
-                ["Auth:AllowedEmailDomains:1"] = "sigh.com",
-                ["Auth:AllowedEmailDomains:2"] = "sigh.test",
-                ["Auth:AllowedEmailDomains:3"] = "demo.local",
+                ["Auth:AllowedEmailDomains:1"] = "sigh.test",
+                ["Auth:AllowedEmailDomains:2"] = "demo.local",
                 ["Seed:DefaultCompanyName"] = "Empresa Padrão (Testes)",
                 // O schema é criado uma vez por execução em SqlServerTestDatabase.
                 ["Database:ApplyMigrationsOnStartup"] = "false",
@@ -170,18 +169,18 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         foreach (var permission in await db.Permissions.Where(p => !granted.Contains(p.Id)).ToListAsync())
             db.RolePermissions.Add(new RolePermission(Guid.NewGuid()) { RoleId = fullAccessRole.Id, PermissionId = permission.Id });
 
-        var adminUser = CreateUser(AdminUserId, "Administrador do Sistema", "admin@sigh.com", "12345678901", passwordHash);
+        var adminUser = CreateUser(AdminUserId, "Administrador do Sistema", "admin@sigh.test", "12345678901", passwordHash);
 
         // Segundo usuário com o mesmo perfil: necessário para fluxos que exigem
         // segregação de funções (quem registra a decisão não pode aprová-la).
-        var approverUser = CreateUser(ApproverUserId, "Aprovador do Sistema", "approver@sigh.com", "55566677788", passwordHash);
+        var approverUser = CreateUser(ApproverUserId, "Aprovador do Sistema", "approver@sigh.test", "55566677788", passwordHash);
 
-        var lockedUser = CreateUser(LockedUserId, "Usuário Bloqueado", "locked@sigh.com", "98765432100", passwordHash);
+        var lockedUser = CreateUser(LockedUserId, "Usuário Bloqueado", "locked@sigh.test", "98765432100", passwordHash);
         lockedUser.Status = UserStatus.Locked;
         lockedUser.LockoutEnd = DateTimeOffset.UtcNow.AddHours(1);
         lockedUser.FailedLoginAttempts = 5;
 
-        var unprivilegedUser = CreateUser(UnprivilegedUserId, "Usuário Sem Permissao", "unprivileged@sigh.com", "11122233344", passwordHash);
+        var unprivilegedUser = CreateUser(UnprivilegedUserId, "Usuário Sem Permissao", "unprivileged@sigh.test", "11122233344", passwordHash);
 
         db.Users.AddRange(adminUser, approverUser, lockedUser, unprivilegedUser);
         // Os usuários de fixture são da USGA (a empresa dos dados de antes da multiempresa).

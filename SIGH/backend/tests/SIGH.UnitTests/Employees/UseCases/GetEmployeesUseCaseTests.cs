@@ -46,7 +46,7 @@ public class GetEmployeesUseCaseTests
                     SupervisorName: null,
                     UserId: Guid.NewGuid(),
                     HasSystemAccess: true,
-                    CorporateEmail: "joao@sigh.com",
+                    CorporateEmail: "joao@sigh.test",
                     CreatedAt: DateTimeOffset.UtcNow
                 )
             },
@@ -99,7 +99,7 @@ public class GetEmployeesUseCaseTests
                     SupervisorName: null,
                     UserId: null,
                     HasSystemAccess: false,
-                    CorporateEmail: "maria@sigh.com",
+                    CorporateEmail: "maria@sigh.test",
                     CreatedAt: DateTimeOffset.UtcNow
                 )
             },

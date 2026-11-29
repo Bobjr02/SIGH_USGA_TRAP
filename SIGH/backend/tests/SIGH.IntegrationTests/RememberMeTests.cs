@@ -19,7 +19,7 @@ namespace SIGH.IntegrationTests;
 /// </summary>
 public class RememberMeTests : IntegrationTestBase
 {
-    private const string AdminEmail = "admin@sigh.com";
+    private const string AdminEmail = "admin@sigh.test";
 
     public RememberMeTests(CustomWebApplicationFactory factory) : base(factory) { }
 

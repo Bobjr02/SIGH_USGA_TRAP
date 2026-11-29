@@ -91,7 +91,7 @@ public static class EmployeeImportPlanner
 
     /// <summary>Chave com o prefixo da empresa, mas fora dos dois formatos (USGA ou USGA + 3 dígitos).</summary>
     public static string InvalidFormatMessage(string code, string prefix) =>
-        $"Chave Organização \"{code}\" fora do formato: use {ManagementUnitCodes.FormatHint(prefix)}.";
+        $"Chave Organização \"{code}\" fora do formato: use {OfficialManagementUnits.FormatHint(prefix)}.";
 
     /// <summary>Chave no formato certo, mas que não está na lista oficial de gerências da empresa.</summary>
     public static string NotOfficialMessage(string code) =>

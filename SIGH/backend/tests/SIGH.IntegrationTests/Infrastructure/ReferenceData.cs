@@ -27,7 +27,7 @@ public static class ReferenceData
     {
         using var admin = factory.CreateClient();
         admin.Timeout = TimeSpan.FromMinutes(2);
-        var (login, _) = await AuthTestHelpers.LoginAsync(admin, "admin@sigh.com", CustomWebApplicationFactory.DefaultPassword);
+        var (login, _) = await AuthTestHelpers.LoginAsync(admin, "admin@sigh.test", CustomWebApplicationFactory.DefaultPassword);
         admin.DefaultRequestHeaders.Authorization = new("Bearer", login.AccessToken);
 
         var preview = await PostFileAsync(admin, "/api/v1/employees/import/preview", InitialLoad);
