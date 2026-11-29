@@ -2,13 +2,11 @@ using FluentValidation;
 
 namespace SIGH.Application.Users.ChangeStatus;
 
+/// <summary>O UserId vem da rota (o serviço recusa usuário inexistente); aqui ficam o status e a justificativa.</summary>
 public class ChangeUserStatusRequestValidator : AbstractValidator<ChangeUserStatusRequest>
 {
     public ChangeUserStatusRequestValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage("ID do usuário é obrigatório.");
-
         RuleFor(x => x.NewStatus)
             .IsInEnum().WithMessage("Status informado é inválido.");
 

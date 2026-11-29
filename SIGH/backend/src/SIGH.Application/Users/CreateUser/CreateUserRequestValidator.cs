@@ -2,6 +2,11 @@ using FluentValidation;
 
 namespace SIGH.Application.Users.CreateUser;
 
+/// <summary>
+/// Formato do cadastro manual de usuário. É o único lugar da regra do CPF técnico (o CreateUserService não a repete);
+/// domínio de e-mail permitido, duplicidade, perfis e gerências existentes ficam no serviço (dependem de configuração
+/// e do banco).
+/// </summary>
 public class CreateUserRequestValidator : AbstractValidator<CreateUserRequest>
 {
     public CreateUserRequestValidator()
