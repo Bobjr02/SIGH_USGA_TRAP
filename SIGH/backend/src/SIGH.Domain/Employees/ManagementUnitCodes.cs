@@ -34,9 +34,6 @@ public static class ManagementUnitCodes
         return true;
     }
 
-    /// <summary>Texto de ajuda com os dois formatos aceitos ("TRAP ou TRAP seguido de 3 dígitos, como TRAP180").</summary>
-    public static string FormatHint(string prefix) => $"{prefix} ou {prefix} seguido de 3 dígitos, como {prefix}131";
-
     /// <summary>
     /// Ordem de exibição: por prefixo; dentro do prefixo, a chave sem sufixo primeiro e depois os números em ordem
     /// (USGA, USGA010, USGA131…; TRAP, TRAP180…TRAP300). Fora do formato vai depois, em ordem alfabética; nulo por último.

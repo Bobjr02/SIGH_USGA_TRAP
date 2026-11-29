@@ -122,7 +122,7 @@ public static partial class HistoryImportPlanner
                           && (upper == prefix || CodeLike().IsMatch(text) || SpacedCode().IsMatch(text));
         // Chave desta empresa fora do formato (TRAP12, TRAP1234, "TRAP 230"): rejeitada mesmo que lembre uma chave oficial.
         if (ownCodeLike && !ManagementUnitCodes.IsValid(upper, prefix))
-            return $"GERÊNCIA \"{text}\": Chave Organização fora do formato; use {ManagementUnitCodes.FormatHint(prefix!)}.";
+            return $"GERÊNCIA \"{text}\": Chave Organização fora do formato; use {OfficialManagementUnits.FormatHint(prefix!)}.";
         if (activeUnits.ContainsKey(key))
             return null;
         if (inactiveUnits.TryGetValue(key, out var inactive))
