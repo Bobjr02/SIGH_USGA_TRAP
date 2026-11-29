@@ -27,7 +27,7 @@ public class InfractionTypesEndpointsTests : IntegrationTestBase
 
     private async Task AuthenticateAsync()
     {
-        var loginRequest = new LoginRequest("admin@sigh.com", "Admin@123456");
+        var loginRequest = new LoginRequest("admin@sigh.test", "Admin@123456");
         var loginResponse = await _client.PostAsJsonAsync("/api/v1/auth/login", loginRequest);
         var loginResult = await loginResponse.Content.ReadFromJsonAsync<Result<LoginHttpResponse>>();
 
@@ -245,7 +245,7 @@ public class InfractionTypesEndpointsTests : IntegrationTestBase
     public async Task Endpoint_WhenUserLacksPermissions_Returns403Forbidden()
     {
         // Arrange
-        var loginRequest = new LoginRequest("unprivileged@sigh.com", "Admin@123456");
+        var loginRequest = new LoginRequest("unprivileged@sigh.test", "Admin@123456");
         var loginResponse = await _client.PostAsJsonAsync("/api/v1/auth/login", loginRequest);
         var loginResult = await loginResponse.Content.ReadFromJsonAsync<Result<LoginHttpResponse>>();
 

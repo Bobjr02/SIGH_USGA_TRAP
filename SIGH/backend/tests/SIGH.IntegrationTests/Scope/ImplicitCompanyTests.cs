@@ -219,11 +219,11 @@ public class ImplicitCompanyTests : IntegrationTestBase
         var users = (await all.GetFromJsonAsync<Result<PagedList<UserSummaryDto>>>("/api/v1/users?pageSize=100"))!.Data!.Items;
         users.Single(u => u.Email == "so.trap@sigh.test").Companies.Should().Equal(trapName);
         users.Single(u => u.Email == Email).Companies.Should().BeEquivalentTo([usgaName, trapName]);
-        users.Single(u => u.Email == "admin@sigh.com").Companies.Should().Equal(usgaName);
+        users.Single(u => u.Email == "admin@sigh.test").Companies.Should().Equal(usgaName);
 
         using var trap = await AccessTestHelpers.LoginAsync(Factory, Email, CompanyDefaults.TrapicheCode);
         var trapUsers = (await trap.GetFromJsonAsync<Result<PagedList<UserSummaryDto>>>("/api/v1/users?pageSize=100"))!.Data!.Items;
-        trapUsers.Should().NotContain(u => u.Email == "admin@sigh.com");
+        trapUsers.Should().NotContain(u => u.Email == "admin@sigh.test");
         trapUsers.Single(u => u.Email == Email).Companies.Should().Equal([trapName], "só as empresas da requisição");
     }
 

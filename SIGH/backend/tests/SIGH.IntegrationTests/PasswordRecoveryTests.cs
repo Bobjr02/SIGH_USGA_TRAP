@@ -23,7 +23,7 @@ namespace SIGH.IntegrationTests;
 /// <summary>Esqueci a senha / redefinição, lendo o e-mail gerado na outbox.</summary>
 public class PasswordRecoveryTests : IntegrationTestBase
 {
-    private const string Email = "approver@sigh.com";
+    private const string Email = "approver@sigh.test";
     private const string NewPassword = "Nova@Senha2026!";
 
     public PasswordRecoveryTests(CustomWebApplicationFactory factory)
@@ -37,7 +37,7 @@ public class PasswordRecoveryTests : IntegrationTestBase
         var client = Factory.CreateClient();
 
         // A fila é FIFO: quando o e-mail do existente aparecer, o pedido inexistente já foi processado.
-        var missing = await client.PostAsJsonAsync("/api/v1/auth/forgot-password", new ForgotPasswordRequest("nao.existe@sigh.com"));
+        var missing = await client.PostAsJsonAsync("/api/v1/auth/forgot-password", new ForgotPasswordRequest("nao.existe@sigh.test"));
         var existing = await client.PostAsJsonAsync("/api/v1/auth/forgot-password", new ForgotPasswordRequest(Email));
 
         existing.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -136,7 +136,7 @@ public class PasswordRecoveryTests : IntegrationTestBase
 
         var statuses = new List<HttpStatusCode>();
         for (var i = 0; i < 3; i++)
-            statuses.Add((await client.PostAsJsonAsync("/api/v1/auth/forgot-password", new ForgotPasswordRequest($"x{i}@sigh.com"))).StatusCode);
+            statuses.Add((await client.PostAsJsonAsync("/api/v1/auth/forgot-password", new ForgotPasswordRequest($"x{i}@sigh.test"))).StatusCode);
 
         statuses.Should().Equal(HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests);
     }
@@ -150,7 +150,7 @@ public class PasswordRecoveryTests : IntegrationTestBase
 
         var statuses = new List<HttpStatusCode>();
         for (var i = 0; i < 3; i++)
-            statuses.Add((await client.PostAsJsonAsync("/api/v1/auth/login", new { email = "ninguem@sigh.com", password = "x" })).StatusCode);
+            statuses.Add((await client.PostAsJsonAsync("/api/v1/auth/login", new { email = "ninguem@sigh.test", password = "x" })).StatusCode);
 
         statuses.Should().Equal(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest, HttpStatusCode.TooManyRequests);
     }
@@ -159,7 +159,7 @@ public class PasswordRecoveryTests : IntegrationTestBase
     public async Task CreatingAUser_SendsASetupLinkWithoutAnyPassword_AndTheLinkDefinesThePassword()
     {
         var admin = Factory.CreateClient();
-        var (login, _) = await AuthTestHelpers.LoginAsync(admin, "admin@sigh.com", CustomWebApplicationFactory.DefaultPassword);
+        var (login, _) = await AuthTestHelpers.LoginAsync(admin, "admin@sigh.test", CustomWebApplicationFactory.DefaultPassword);
         admin.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
 
         Guid roleId;
@@ -167,10 +167,10 @@ public class PasswordRecoveryTests : IntegrationTestBase
             roleId = (await scope.ServiceProvider.GetRequiredService<SighDbContext>().Roles.SingleAsync(r => r.Name == DatabaseSeeder.AdministratorRoleName)).Id;
 
         var created = await admin.PostAsJsonAsync("/api/v1/users", new CreateUserRequest(
-            "Nova Pessoa", "nova.pessoa@sigh.com", "71428793860", RoleIds: [roleId]));
+            "Nova Pessoa", "nova.pessoa@sigh.test", "71428793860", RoleIds: [roleId]));
         created.StatusCode.Should().Be(HttpStatusCode.Created, await created.Content.ReadAsStringAsync());
 
-        var message = (await ReadOutboxAsync()).Should().ContainSingle(m => m.To == "nova.pessoa@sigh.com").Subject;
+        var message = (await ReadOutboxAsync()).Should().ContainSingle(m => m.To == "nova.pessoa@sigh.test").Subject;
         message.Template.Should().Be(EmailTemplates.AccountCreatedTemplate);
         message.TextBody.Should().Contain("defina sua senha").And.Contain("&setup=1");
         message.TextBody.Should().NotMatchRegex("(?i)senha( inicial)?:\\s*\\S");
@@ -179,7 +179,7 @@ public class PasswordRecoveryTests : IntegrationTestBase
         (await admin.PostAsJsonAsync("/api/v1/auth/reset-password", new ResetPasswordRequest(token, NewPassword)))
             .StatusCode.Should().Be(HttpStatusCode.OK);
 
-        var (firstLogin, _) = await AuthTestHelpers.LoginAsync(Factory.CreateClient(), "nova.pessoa@sigh.com", NewPassword);
+        var (firstLogin, _) = await AuthTestHelpers.LoginAsync(Factory.CreateClient(), "nova.pessoa@sigh.test", NewPassword);
         firstLogin.MustChangePassword.Should().BeFalse("a pessoa já definiu a própria senha pelo link");
     }
 

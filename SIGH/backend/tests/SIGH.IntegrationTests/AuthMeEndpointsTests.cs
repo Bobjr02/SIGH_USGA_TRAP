@@ -25,7 +25,7 @@ public class AuthMeEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task Me_ReturnsProfileRolesAndEffectivePermissionsWithoutCpf()
     {
-        using var client = await CreateAuthenticatedClientAsync("admin@sigh.com", CustomWebApplicationFactory.DefaultPassword);
+        using var client = await CreateAuthenticatedClientAsync("admin@sigh.test", CustomWebApplicationFactory.DefaultPassword);
 
         var response = await client.GetAsync("/api/v1/auth/me");
 
@@ -39,7 +39,7 @@ public class AuthMeEndpointsTests : IntegrationTestBase
         var me = JsonSerializer.Deserialize<Result<CurrentUserResponse>>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.Data!;
         me.Id.Should().Be(CustomWebApplicationFactory.AdminUserId);
         me.FullName.Should().Be("Administrador do Sistema");
-        me.Email.Should().Be("admin@sigh.com");
+        me.Email.Should().Be("admin@sigh.test");
         me.Status.Should().Be("Active");
         me.MustChangePassword.Should().BeFalse();
         // Fixture: Administrador + o perfil de teste com todas as permissões.
@@ -50,7 +50,7 @@ public class AuthMeEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task Me_ReadsPermissionsFromDatabaseNotFromToken()
     {
-        using var client = await CreateAuthenticatedClientAsync("admin@sigh.com", CustomWebApplicationFactory.DefaultPassword);
+        using var client = await CreateAuthenticatedClientAsync("admin@sigh.test", CustomWebApplicationFactory.DefaultPassword);
 
         // Depois do login, o perfil é retirado do usuário. O token ainda carrega as permissões antigas.
         await using (var scope = Factory.Services.CreateAsyncScope())

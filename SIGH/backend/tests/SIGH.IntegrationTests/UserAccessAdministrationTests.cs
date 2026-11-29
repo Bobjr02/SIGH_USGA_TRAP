@@ -65,7 +65,7 @@ public class UserAccessAdministrationTests : IntegrationTestBase
         (await operador.PatchAsJsonAsync($"/api/v1/users/{CustomWebApplicationFactory.ApproverUserId}/status", new { newStatus = UserStatus.Inactive, reason = "férias" }))
             .StatusCode.Should().Be(HttpStatusCode.OK);
 
-        // Agora admin@sigh.com é o último: nem retirar o perfil, nem desativar.
+        // Agora admin@sigh.test é o último: nem retirar o perfil, nem desativar.
         var adminId = CustomWebApplicationFactory.AdminUserId;
         var access = (await operador.GetFromJsonAsync<Result<UserAccessDto>>($"/api/v1/users/{adminId}/access"))!.Data!;
         var link = access.Roles.Single(r => r.RoleName == SystemRoles.Administrator);

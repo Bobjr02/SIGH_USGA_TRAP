@@ -227,7 +227,7 @@ public class LeiameReferenceImportTests : IntegrationTestBase
     {
         var client = Factory.CreateClient();
         client.Timeout = TimeSpan.FromMinutes(2);
-        var (login, _) = await AuthTestHelpers.LoginAsync(client, "admin@sigh.com", CustomWebApplicationFactory.DefaultPassword);
+        var (login, _) = await AuthTestHelpers.LoginAsync(client, "admin@sigh.test", CustomWebApplicationFactory.DefaultPassword);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
         return client;
     }

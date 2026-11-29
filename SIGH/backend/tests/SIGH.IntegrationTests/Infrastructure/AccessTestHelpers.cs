@@ -90,6 +90,6 @@ public static class AccessTestHelpers
         return name;
     }
 
-    /// <summary>Fixture admin@sigh.com (Administrador + perfil de teste com tudo).</summary>
-    public static Task<HttpClient> FixtureAdminAsync(CustomWebApplicationFactory factory) => LoginAsync(factory, "admin@sigh.com");
+    /// <summary>Fixture admin@sigh.test (Administrador + perfil de teste com tudo).</summary>
+    public static Task<HttpClient> FixtureAdminAsync(CustomWebApplicationFactory factory) => LoginAsync(factory, "admin@sigh.test");
 }

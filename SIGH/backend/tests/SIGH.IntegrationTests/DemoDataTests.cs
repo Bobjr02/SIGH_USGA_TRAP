@@ -64,7 +64,7 @@ public class DemoDataTests : IntegrationTestBase
             .AddConfiguration(Factory.Services.GetRequiredService<IConfiguration>())
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Seed:AdminEmail"] = "admin@sigh.test",
+                ["Seed:AdminEmail"] = "admin.antigo@sigh.test", // conta que não existe
                 ["Seed:CompanyAdmins:0:CompanyCode"] = "USGA",
                 ["Seed:CompanyAdmins:0:Email"] = CustomWebApplicationFactory.SeedAdminEmail,
                 ["Seed:CompanyAdmins:0:Name"] = "Administrador do Sistema",

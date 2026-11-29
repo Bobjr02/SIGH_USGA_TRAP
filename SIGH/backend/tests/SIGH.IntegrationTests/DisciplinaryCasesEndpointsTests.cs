@@ -35,8 +35,8 @@ public class DisciplinaryCasesEndpointsTests : IntegrationTestBase
         _client = factory.CreateClient();
     }
 
-    private const string AdminEmail = "admin@sigh.com";
-    private const string ApproverEmail = "approver@sigh.com";
+    private const string AdminEmail = "admin@sigh.test";
+    private const string ApproverEmail = "approver@sigh.test";
     private const string DefaultPassword = "Admin@123456";
 
     private async Task AuthenticateAsync()
@@ -365,7 +365,7 @@ public class DisciplinaryCasesEndpointsTests : IntegrationTestBase
         summary.Sources.Should().Equal("SIGH");
 
         (await deciderClient.GetAsync($"/api/v1/employees/{Guid.NewGuid()}/decision-support")).StatusCode.Should().Be(HttpStatusCode.NotFound);
-        var (unprivileged, _) = await CreateAuthenticatedClientAsync("unprivileged@sigh.com");
+        var (unprivileged, _) = await CreateAuthenticatedClientAsync("unprivileged@sigh.test");
         (await unprivileged.GetAsync($"/api/v1/employees/{employeeId}/decision-support")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
@@ -470,7 +470,7 @@ public class DisciplinaryCasesEndpointsTests : IntegrationTestBase
     public async Task DisciplinaryCaseEndpoints_WhenUserLacksPermissions_Returns403Forbidden()
     {
         // Arrange
-        var loginRequest = new LoginRequest("unprivileged@sigh.com", "Admin@123456");
+        var loginRequest = new LoginRequest("unprivileged@sigh.test", "Admin@123456");
         var loginResponse = await _client.PostAsJsonAsync("/api/v1/auth/login", loginRequest);
         var loginResult = await loginResponse.Content.ReadFromJsonAsync<Result<LoginHttpResponse>>();
 

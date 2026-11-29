@@ -452,7 +452,7 @@ public class CreateEmployeeUseCaseTests
         SetupValidPrerequisites(companyId, unitId, jobTitleId);
 
         _employeeRepositoryMock
-            .Setup(r => r.ExistsByCorporateEmailAsync("joao@sigh.com", null, It.IsAny<CancellationToken>()))
+            .Setup(r => r.ExistsByCorporateEmailAsync("joao@sigh.test", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         var request = new CreateEmployeeRequest(
@@ -463,7 +463,7 @@ public class CreateEmployeeUseCaseTests
             AdmissionDate: new DateOnly(2025, 1, 1),
             JobTitleId: jobTitleId,
             ManagementUnitId: unitId,
-            CorporateEmail: "joao@sigh.com"
+            CorporateEmail: "joao@sigh.test"
         );
 
         // Act

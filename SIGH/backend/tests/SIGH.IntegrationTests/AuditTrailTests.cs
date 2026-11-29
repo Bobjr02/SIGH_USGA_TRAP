@@ -27,7 +27,7 @@ public class AuditTrailTests : IntegrationTestBase
     [Fact]
     public async Task CreatingThroughApi_RecordsCreatedByWithTokenUser()
     {
-        using var admin = await CreateAuthenticatedClientAsync("admin@sigh.com");
+        using var admin = await CreateAuthenticatedClientAsync("admin@sigh.test");
 
         var id = await CreateInfractionTypeAsync(admin);
 
@@ -39,8 +39,8 @@ public class AuditTrailTests : IntegrationTestBase
     [Fact]
     public async Task UpdatingThroughApi_RecordsUpdatedByWithTokenUser()
     {
-        using var admin = await CreateAuthenticatedClientAsync("admin@sigh.com");
-        using var approver = await CreateAuthenticatedClientAsync("approver@sigh.com");
+        using var admin = await CreateAuthenticatedClientAsync("admin@sigh.test");
+        using var approver = await CreateAuthenticatedClientAsync("approver@sigh.test");
         var id = await CreateInfractionTypeAsync(admin);
 
         // Outro usuário altera: UpdatedBy deve ser ele, e CreatedBy continua sendo o autor.

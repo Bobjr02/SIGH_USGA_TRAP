@@ -41,7 +41,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task UploadPdf_ThenDownload_ReturnsSameBytesAndTheRecordedHashMatches()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var evidenceId = await CreateFileEvidenceAsync(admin, caseId, EvidenceType.Document);
 
@@ -90,7 +90,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task JpgPhotoOfADocument_IsAcceptedOnADocumentEvidence()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var evidenceId = await CreateFileEvidenceAsync(admin, caseId, EvidenceType.Document);
 
@@ -103,7 +103,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task VideoOnADocumentEvidence_IsStillRejected()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var evidenceId = await CreateFileEvidenceAsync(admin, caseId, EvidenceType.Document);
         byte[] mp4 = [0x00, 0x00, 0x00, 0x20, .. "ftypisom"u8.ToArray(), 0x00, 0x00, 0x02, 0x00];
@@ -114,7 +114,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task UploadToATextEvidence_IsRejectedWithAClearMessage()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var created = await admin.PostAsJsonAsync($"/api/v1/disciplinary-cases/{caseId}/evidences",
             new AddEvidenceHttpRequest(EvidenceType.Text, "Depoimento", DateTimeOffset.UtcNow, Description: "Relato digitado pela testemunha."));
@@ -131,7 +131,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task ExeRenamedToPdf_IsRejectedAndNothingIsStored()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var evidenceId = await CreateFileEvidenceAsync(admin, caseId, EvidenceType.Document);
         var filesBefore = CountStoredFiles();
@@ -146,7 +146,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task UploadedFile_CannotBeReplaced()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var evidenceId = await CreateFileEvidenceAsync(admin, caseId, EvidenceType.Document);
         (await UploadAsync(admin, caseId, evidenceId, PdfBytes, "original.pdf")).StatusCode.Should().Be(HttpStatusCode.OK);
@@ -162,7 +162,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task FileLargerThanTheLimit_Returns413()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var evidenceId = await CreateFileEvidenceAsync(admin, caseId, EvidenceType.Document);
 
@@ -177,7 +177,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task CancelledCase_AcceptsNoNewEvidenceAndNoFile()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var evidenceId = await CreateFileEvidenceAsync(admin, caseId, EvidenceType.Document);
 
@@ -201,7 +201,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task RemovingAnEvidence_IsLogicalRequiresAReasonAndRecordsWhoRemoved()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var evidenceId = await CreateFileEvidenceAsync(admin, caseId, EvidenceType.Document);
         (await UploadAsync(admin, caseId, evidenceId, PdfBytes, "removivel.pdf")).StatusCode.Should().Be(HttpStatusCode.OK);
@@ -227,8 +227,8 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task UnprivilegedUser_CannotUploadDownloadOrRemove()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
-        using var unprivileged = await CreateClientAsync("unprivileged@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
+        using var unprivileged = await CreateClientAsync("unprivileged@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var evidenceId = await CreateFileEvidenceAsync(admin, caseId, EvidenceType.Document);
         (await UploadAsync(admin, caseId, evidenceId, PdfBytes, "a.pdf")).StatusCode.Should().Be(HttpStatusCode.OK);
@@ -241,7 +241,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task CreateCaseAttachAndDownload_ProduceTheExpectedAuditRecordsWithoutSensitiveData()
     {
-        using var admin = await CreateClientAsync("admin@sigh.com");
+        using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var evidenceId = await CreateFileEvidenceAsync(admin, caseId, EvidenceType.Document);
         (await UploadAsync(admin, caseId, evidenceId, PdfBytes, "auditado.pdf")).StatusCode.Should().Be(HttpStatusCode.OK);

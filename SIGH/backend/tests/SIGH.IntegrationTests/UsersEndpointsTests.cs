@@ -25,7 +25,7 @@ public class UsersEndpointsTests : IntegrationTestBase
 
     private async Task AuthenticateAsync()
     {
-        var loginRequest = new LoginRequest("admin@sigh.com", "Admin@123456");
+        var loginRequest = new LoginRequest("admin@sigh.test", "Admin@123456");
         var loginResponse = await _client.PostAsJsonAsync("/api/v1/auth/login", loginRequest);
         var loginResult = await loginResponse.Content.ReadFromJsonAsync<Result<LoginHttpResponse>>();
 
@@ -40,7 +40,7 @@ public class UsersEndpointsTests : IntegrationTestBase
 
         var request = new CreateUserRequest(
             FullName: "Novo Usuario Teste",
-            Email: $"novo.usuario.{Guid.NewGuid():N}@sigh.com",
+            Email: $"novo.usuario.{Guid.NewGuid():N}@sigh.test",
             Cpf: "99988877766",
             RoleIds: new List<Guid>()
         );
@@ -66,7 +66,7 @@ public class UsersEndpointsTests : IntegrationTestBase
         // Obtém a lista de usuários para encontrar o ID do usuário bloqueado
         var usersResponse = await _client.GetAsync("/api/v1/users");
         var usersResult = await usersResponse.Content.ReadFromJsonAsync<Result<SIGH.Application.Users.GetUsers.PagedList<SIGH.Application.Users.GetUsers.UserSummaryDto>>>();
-        var lockedUser = usersResult!.Data!.Items.FirstOrDefault(u => u.Email == "locked@sigh.com");
+        var lockedUser = usersResult!.Data!.Items.FirstOrDefault(u => u.Email == "locked@sigh.test");
 
         lockedUser.Should().NotBeNull();
 
@@ -95,7 +95,7 @@ public class UsersEndpointsTests : IntegrationTestBase
         var usersResponse = await _client.GetAsync("/api/v1/users");
         var usersResult = await usersResponse.Content.ReadFromJsonAsync<Result<SIGH.Application.Users.GetUsers.PagedList<SIGH.Application.Users.GetUsers.UserSummaryDto>>>();
         // Ninguém altera o próprio status: o admin desativa outro usuário (o aprovador).
-        var adminUser = usersResult!.Data!.Items.FirstOrDefault(u => u.Email == "approver@sigh.com");
+        var adminUser = usersResult!.Data!.Items.FirstOrDefault(u => u.Email == "approver@sigh.test");
 
         adminUser.Should().NotBeNull();
 
