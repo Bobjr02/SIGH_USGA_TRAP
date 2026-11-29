@@ -33,28 +33,15 @@ public class GetNotificationsQueryValidator : AbstractValidator<GetNotifications
 public class GetUserNotificationsUseCase : IGetUserNotificationsUseCase
 {
     private readonly INotificationService _notificationService;
-    private readonly IValidator<GetNotificationsQuery> _validator;
 
     public GetUserNotificationsUseCase(
-        INotificationService notificationService,
-        IValidator<GetNotificationsQuery> validator)
+        INotificationService notificationService)
     {
         _notificationService = notificationService;
-        _validator = validator;
     }
 
     public async Task<Result<PagedResult<NotificationDto>>> ExecuteAsync(GetNotificationsQuery query, CancellationToken cancellationToken = default)
     {
-        var validationResult = await _validator.ValidateAsync(query, cancellationToken);
-        if (!validationResult.IsValid)
-        {
-            var errors = validationResult.Errors
-                .GroupBy(e => e.PropertyName)
-                .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray());
-
-            return Result<PagedResult<NotificationDto>>.Failure("Dados inválidos para consulta de notificações.", "VALIDATION_ERROR", errors);
-        }
-
         return await _notificationService.GetUserNotificationsAsync(
             query,
             cancellationToken);

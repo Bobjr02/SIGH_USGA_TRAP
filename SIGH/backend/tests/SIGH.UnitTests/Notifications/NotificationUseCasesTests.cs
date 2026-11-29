@@ -23,17 +23,14 @@ public class NotificationUseCasesTests
     {
         _notificationServiceMock = new Mock<INotificationService>();
 
-        var getNotificationsValidator = new GetNotificationsQueryValidator();
-        _getUserNotificationsUseCase = new GetUserNotificationsUseCase(_notificationServiceMock.Object, getNotificationsValidator);
+        _getUserNotificationsUseCase = new GetUserNotificationsUseCase(_notificationServiceMock.Object);
 
         _getUnreadNotificationsUseCase = new GetUnreadNotificationsUseCase(_notificationServiceMock.Object);
         _getUnreadCountUseCase = new GetUnreadCountUseCase(_notificationServiceMock.Object);
 
-        var markValidator = new MarkNotificationAsReadCommandValidator();
-        _markNotificationAsReadUseCase = new MarkNotificationAsReadUseCase(_notificationServiceMock.Object, markValidator);
+        _markNotificationAsReadUseCase = new MarkNotificationAsReadUseCase(_notificationServiceMock.Object);
 
-        var markAllValidator = new MarkAllNotificationsAsReadCommandValidator();
-        _markAllNotificationsAsReadUseCase = new MarkAllNotificationsAsReadUseCase(_notificationServiceMock.Object, markAllValidator);
+        _markAllNotificationsAsReadUseCase = new MarkAllNotificationsAsReadUseCase(_notificationServiceMock.Object);
     }
 
     [Fact]
@@ -62,7 +59,7 @@ public class NotificationUseCasesTests
     }
 
     [Fact]
-    public async Task GetUserNotifications_WithInvalidPageNumber_ShouldReturnValidationError()
+    public async Task GetNotificationsQueryValidator_WithInvalidPageNumber_RejectsTheQuery()
     {
         var query = new GetNotificationsQuery
         {
@@ -72,11 +69,11 @@ public class NotificationUseCasesTests
             PageSize = 10
         };
 
-        var result = await _getUserNotificationsUseCase.ExecuteAsync(query);
+        // A validação roda antes do caso de uso (RequestValidation, na fronteira do serviço): aqui, o validador.
+        var result = new GetNotificationsQueryValidator().Validate(query);
 
-        result.Success.Should().BeFalse();
-        result.ErrorCode.Should().Be("VALIDATION_ERROR");
-        result.ValidationErrors.Should().ContainKey("PageNumber");
+        result.IsValid.Should().BeFalse();
+        result.Errors.Should().Contain(e => e.PropertyName == "PageNumber");
     }
 
     [Fact]

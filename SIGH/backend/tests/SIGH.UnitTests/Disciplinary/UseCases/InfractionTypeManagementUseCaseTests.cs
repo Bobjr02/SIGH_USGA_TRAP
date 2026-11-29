@@ -32,8 +32,7 @@ public class InfractionTypeManagementUseCaseTests
         var entity = InfractionType.Create("INF-001", "Nome Antigo", InfractionSeverity.Low);
         _repositoryMock.Setup(r => r.GetByIdAsync(entity.Id, It.IsAny<CancellationToken>())).ReturnsAsync(entity);
 
-        var validator = new UpdateInfractionTypeValidator();
-        var useCase = new UpdateInfractionTypeUseCase(_repositoryMock.Object, _contextMock.Object, validator);
+        var useCase = new UpdateInfractionTypeUseCase(_repositoryMock.Object, _contextMock.Object);
 
         var request = new UpdateInfractionTypeRequest(
             entity.Id,
@@ -64,8 +63,7 @@ public class InfractionTypeManagementUseCaseTests
 
         _repositoryMock.Setup(r => r.GetByIdAsync(entity.Id, It.IsAny<CancellationToken>())).ReturnsAsync(entity);
 
-        var validator = new ActivateInfractionTypeValidator();
-        var useCase = new ActivateInfractionTypeUseCase(_repositoryMock.Object, _contextMock.Object, validator);
+        var useCase = new ActivateInfractionTypeUseCase(_repositoryMock.Object, _contextMock.Object);
 
         var request = new ActivateInfractionTypeRequest(entity.Id);
 
@@ -86,8 +84,7 @@ public class InfractionTypeManagementUseCaseTests
 
         _repositoryMock.Setup(r => r.GetByIdAsync(entity.Id, It.IsAny<CancellationToken>())).ReturnsAsync(entity);
 
-        var validator = new DeactivateInfractionTypeValidator();
-        var useCase = new DeactivateInfractionTypeUseCase(_repositoryMock.Object, _contextMock.Object, validator);
+        var useCase = new DeactivateInfractionTypeUseCase(_repositoryMock.Object, _contextMock.Object);
 
         var request = new DeactivateInfractionTypeRequest(entity.Id);
 
@@ -113,8 +110,7 @@ public class InfractionTypeManagementUseCaseTests
 
         _repositoryMock.Setup(r => r.GetPagedAsync(query, It.IsAny<CancellationToken>())).ReturnsAsync(paged);
 
-        var validator = new GetInfractionTypesValidator();
-        var useCase = new GetInfractionTypesUseCase(_repositoryMock.Object, validator);
+        var useCase = new GetInfractionTypesUseCase(_repositoryMock.Object);
 
         // Act
         var result = await useCase.ExecuteAsync(query);

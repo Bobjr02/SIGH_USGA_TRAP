@@ -1,4 +1,3 @@
-using FluentValidation;
 using SIGH.Application.Common.Interfaces;
 using SIGH.Application.Common.Models;
 using SIGH.Application.Disciplinary.Common;
@@ -11,30 +10,17 @@ public class CreateInfractionTypeUseCase : ICreateInfractionTypeUseCase
 {
     private readonly IApplicationDbContext _context;
     private readonly IInfractionTypeRepository _repository;
-    private readonly IValidator<CreateInfractionTypeRequest>? _validator;
 
     public CreateInfractionTypeUseCase(
         IApplicationDbContext context,
-        IInfractionTypeRepository repository,
-        IValidator<CreateInfractionTypeRequest>? validator = null)
+        IInfractionTypeRepository repository)
     {
         _context = context;
         _repository = repository;
-        _validator = validator;
     }
 
     public async Task<Result<CreateInfractionTypeResponse>> ExecuteAsync(CreateInfractionTypeRequest request, CancellationToken cancellationToken = default)
     {
-        if (_validator != null)
-        {
-            var validationResult = await _validator.ValidateAsync(request, cancellationToken);
-            if (!validationResult.IsValid)
-            {
-                var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
-                return Result<CreateInfractionTypeResponse>.Failure(string.Join("; ", errors), "ValidationError");
-            }
-        }
-
         var exists = await _repository.ExistsByCodeAsync(request.Code, cancellationToken);
         if (exists)
         {

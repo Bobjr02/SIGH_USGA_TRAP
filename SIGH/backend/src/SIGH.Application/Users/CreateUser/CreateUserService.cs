@@ -70,11 +70,6 @@ public class CreateUserService : ICreateUserService
         if (!_authOptions.IsEmailDomainAllowed(email))
             throw new BusinessRuleValidationException(_authOptions.EmailDomainMessage());
 
-        // A faixa do CPF técnico (contas de administrador do seed e do admin-recover) não é aceita no cadastro manual.
-        // O CreateUserRequestValidator tem a mesma regra, mas este serviço não passa por ele: a regra vale aqui.
-        if (SIGH.Application.Users.Bootstrap.TechnicalCpf.IsTechnical(cpf))
-            throw new BusinessRuleValidationException("CPF inválido: esta faixa é reservada às contas técnicas do sistema.");
-
         bool cpfExists = await _userRepository.ExistsByCpfAsync(cpf, cancellationToken);
         if (cpfExists)
         {

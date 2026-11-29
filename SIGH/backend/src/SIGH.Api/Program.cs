@@ -62,6 +62,10 @@ try
     // O seeder (projeto SIGH.Demo, com o OpenXml) só é registrado com Seed:DemoData=true.
     SIGH.Demo.DemoDataServiceCollectionExtensions.AddDemoData(builder.Services, builder.Configuration.GetValue<bool>("Seed:DemoData"));
 
+    // Validadores dos requests (FluentValidation) executados num lugar só: todo serviço que recebe um tipo com
+    // validador é decorado e recusa o request inválido com 400 antes de rodar. Fica depois de todos os registros.
+    SIGH.Application.Validators.RequestValidation.AddRequestValidation(builder.Services);
+
     // Atrás de um proxy reverso (nginx do container web): IP real e esquema vêm dos cabeçalhos X-Forwarded-*.
     // ReverseProxy:KnownProxies (IPs separados por vírgula) restringe quem pode enviá-los; sem lista, confia
     // em qualquer origem — só use assim quando a API não for acessível diretamente (caso do compose.app.yml).

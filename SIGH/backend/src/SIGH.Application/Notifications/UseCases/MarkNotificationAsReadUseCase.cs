@@ -35,28 +35,15 @@ public class MarkNotificationAsReadCommandValidator : AbstractValidator<MarkNoti
 public class MarkNotificationAsReadUseCase : IMarkNotificationAsReadUseCase
 {
     private readonly INotificationService _notificationService;
-    private readonly IValidator<MarkNotificationAsReadCommand> _validator;
 
     public MarkNotificationAsReadUseCase(
-        INotificationService notificationService,
-        IValidator<MarkNotificationAsReadCommand> validator)
+        INotificationService notificationService)
     {
         _notificationService = notificationService;
-        _validator = validator;
     }
 
     public async Task<Result<NotificationDto>> ExecuteAsync(MarkNotificationAsReadCommand command, CancellationToken cancellationToken = default)
     {
-        var validationResult = await _validator.ValidateAsync(command, cancellationToken);
-        if (!validationResult.IsValid)
-        {
-            var errors = validationResult.Errors
-                .GroupBy(e => e.PropertyName)
-                .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray());
-
-            return Result<NotificationDto>.Failure("Dados inválidos para marcar notificação como lida.", "VALIDATION_ERROR", errors);
-        }
-
         return await _notificationService.MarkAsReadAsync(command.NotificationId, command.CompanyIds, command.UserId, cancellationToken);
     }
 }

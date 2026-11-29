@@ -27,7 +27,10 @@ public class GlobalExceptionMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Exceção capturada pelo GlobalExceptionMiddleware: {Message}", ex.Message);
+            if (ex is ValidationException)
+                _logger.LogWarning("Request recusado pela validação: {Path}", context.Request.Path);
+            else
+                _logger.LogError(ex, "Exceção capturada pelo GlobalExceptionMiddleware: {Message}", ex.Message);
             await HandleExceptionAsync(context, ex);
         }
     }
@@ -98,7 +101,9 @@ public class GlobalExceptionMiddleware
                 context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
                 problemDetails.Status = (int)HttpStatusCode.BadRequest;
                 problemDetails.Title = "Erro de Validação de Parâmetros";
-                problemDetails.Detail = "Um ou mais erros de validação ocorreram.";
+                // As mensagens dos validadores no detail: é o que a tela mostra (o front lê o detail primeiro).
+                var messages = validationEx.Errors.Select(e => e.ErrorMessage).Distinct().ToList();
+                problemDetails.Detail = messages.Count > 0 ? string.Join(" ", messages) : "Um ou mais erros de validação ocorreram.";
 
                 var errors = validationEx.Errors
                     .GroupBy(e => e.PropertyName)

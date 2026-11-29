@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using SIGH.Api.Contracts.Auth;
 using SIGH.Application.Authentication.Login;
 using SIGH.Application.Common.Models;
@@ -32,6 +34,13 @@ public class UsersEndpointsTests : IntegrationTestBase
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", loginResult!.Data!.AccessToken);
     }
 
+    private async Task<Guid> HrRegistrarRoleIdAsync()
+    {
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<SIGH.Persistence.Context.SighDbContext>();
+        return await db.Roles.Where(r => r.Name == SIGH.Application.Common.Authorization.SystemRoles.HrRegistrar).Select(r => r.Id).SingleAsync();
+    }
+
     [Fact]
     public async Task CreateUser_WithValidData_Returns201Created()
     {
@@ -42,7 +51,7 @@ public class UsersEndpointsTests : IntegrationTestBase
             FullName: "Novo Usuario Teste",
             Email: $"novo.usuario.{Guid.NewGuid():N}@sigh.test",
             Cpf: "99988877766",
-            RoleIds: new List<Guid>()
+            RoleIds: new List<Guid> { await HrRegistrarRoleIdAsync() } // ao menos um perfil (CreateUserRequestValidator)
         );
 
         // Act

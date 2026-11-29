@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ACCOUNT_CREATED_SUBJECT, apiToken, authed, loginUi, setupLinkFrom, waitForEmail } from './support/helpers';
+import { ACCOUNT_CREATED_SUBJECT, apiToken, authed, loginUi, roleIds, setupLinkFrom, waitForEmail } from './support/helpers';
 
 // "Esqueci a senha" de ponta a ponta: o e-mail sai pela outbox, chega ao Mailpit e o link redefine a senha.
 test('forgot password: the e-mail reaches Mailpit and its link resets the password', async ({ page, request }) => {
@@ -12,8 +12,9 @@ test('forgot password: the e-mail reaches Mailpit and its link resets the passwo
   const cpf = String(stamp).slice(-11).padStart(11, '7');
   const createUser = await request.post('/api/v1/users', {
     headers: authed(token),
-    // Sem campo de senha: um "initialPassword" de cliente antigo é ignorado.
-    data: { fullName: 'Pessoa do E2E', email, cpf, initialPassword: `Ini#${stamp}Aa`, roleIds: [] },
+    // Sem campo de senha: um "initialPassword" de cliente antigo é ignorado. Ao menos um perfil é obrigatório
+    // (CreateUserRequestValidator, a mesma regra da tela "Novo usuário").
+    data: { fullName: 'Pessoa do E2E', email, cpf, initialPassword: `Ini#${stamp}Aa`, roleIds: await roleIds(request, token, ['Legal']) },
   });
   expect(createUser.status(), await createUser.text()).toBe(201);
 
