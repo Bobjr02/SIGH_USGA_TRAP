@@ -206,8 +206,10 @@ public class MultiCompanyRulesTests : IntegrationTestBase
         }
 
         var units = (await trapAdmin.GetFromJsonAsync<Result<List<ManagementUnitDto>>>("/api/v1/management-units"))!.Data!;
-        units.Select(u => u.Code).Should().BeEquivalentTo(["TRAP220", "TRAP230"], "a Trapiche começa sem gerências e a importação cria as dela");
-        units.Should().OnlyContain(u => u.Name == u.Code, "criadas com o código como nome");
+        var official = SIGH.Application.Employees.Common.OfficialManagementUnits.ForPrefix("TRAP");
+        units.Select(u => u.Code).Should().BeEquivalentTo(official.Select(o => o.Code),
+            "a Trapiche vê só as 8 chaves oficiais dela, criadas pelo seed (a importação não cria gerência)");
+        units.Select(u => (u.Code, u.Name)).Should().BeEquivalentTo(official.Select(o => (o.Code, o.Name)), "com o nome da lista oficial");
         (await trapAdmin.PostAsJsonAsync($"/api/v1/users/{target.Id}/management-units", new AssignManagementUnitRequest(units.Single(u => u.Code == "TRAP220").Id, null, null))).EnsureSuccessStatusCode();
         (await trapAdmin.PostAsJsonAsync($"/api/v1/users/{target.Id}/roles", new AssignRoleRequest(manager, null, null))).StatusCode.Should().Be(HttpStatusCode.OK);
     }
