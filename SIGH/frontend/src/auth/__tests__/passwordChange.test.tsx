@@ -31,7 +31,7 @@ describe('mandatory password change', () => {
   it('keeps the user on /change-password while mustChangePassword is true', async () => {
     server.use(refreshSucceeds('t1'), meReturns(makeUser({ mustChangePassword: true })));
 
-    const { visited } = renderApp('/disciplinary/cases');
+    const { visited } = renderApp('/medidas');
 
     expect(await screen.findByRole('heading', { name: 'Trocar senha' })).toBeInTheDocument();
     expect(screen.getByText(/defina uma nova senha antes de continuar/i)).toBeInTheDocument();

@@ -18,7 +18,7 @@ export const makeUser = (overrides: Partial<CurrentUser> = {}): CurrentUser => (
   status: 'Active',
   mustChangePassword: false,
   roles: ['Gestor'],
-  permissions: [PERMISSIONS.DISCIPLINARY_CASES_VIEW],
+  permissions: [PERMISSIONS.DISCIPLINARY_RECORDS_VIEW],
   ...overrides,
 });
 

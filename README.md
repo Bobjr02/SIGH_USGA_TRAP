@@ -262,18 +262,22 @@ Testes: `RememberMeTests` (integração, os dois casos e o campo omitido).
 Origens de CORS: `Cors:AllowedOrigins` (lista). Em dev o front usa o proxy do Vite e não precisa de CORS.
 
 #### Evidências (arquivos)
+São os anexos das medidas (o `{id}` é o da medida). Os endereços ficaram em `/api/v1/disciplinary-cases`, que hoje só
+tem estas rotas e a trilha de auditoria da medida: o processo em etapas que existia ali foi removido.
 Fluxo em dois passos:
-1. `POST /api/v1/disciplinary-cases/{id}/evidences` (JSON: tipo, título, descrição, data de coleta) cadastra a evidência;
-2. `POST /api/v1/disciplinary-cases/{id}/evidences/{evidenceId}/file` (multipart, campo `file`) anexa o arquivo, **uma única vez**.
+1. `POST /api/v1/disciplinary-cases/{id}/evidences` (JSON: tipo, título, descrição, data de coleta; exige
+   `Disciplinary.Cases.AddEvidence`) cadastra a evidência;
+2. `POST /api/v1/disciplinary-cases/{id}/evidences/{evidenceId}/file` (multipart, campo `file`; exige
+   `Disciplinary.Cases.AddEvidence`) anexa o arquivo, **uma única vez**.
 
 - Formatos: pdf, jpg/jpeg, png, webp, mp4, mp3, m4a, docx, xlsx, validados pela **assinatura** (magic bytes).
   O tipo gravado é o detectado; o SHA-256 é calculado no servidor.
 - Tamanho máximo: `Storage:MaxUploadSizeBytes` (padrão 25 MB), aplicado também no Kestrel e no `FormOptions`.
 - Arquivos em `Storage:Local:RootPath`, **fora** do diretório da aplicação (dev: `SIGH/backend/.data/evidences`, ignorado
   pelo git). Nome físico = GUID + extensão.
-- Download: `GET .../evidences/{evidenceId}/file` (exige `Disciplinary.Cases.View`; registrado na auditoria).
+- Download: `GET .../evidences/{evidenceId}/file` (exige `Disciplinary.Records.View`; registrado na auditoria).
 - Remoção: `DELETE .../evidences/{evidenceId}` com `{ "reason": "..." }` (lógica; exige `Disciplinary.Cases.RemoveEvidence`).
-- Processos Concluídos ou Cancelados não aceitam evidência, arquivo nem remoção.
+- Medidas canceladas não aceitam evidência, arquivo nem remoção (a aprovada ainda aceita a carta assinada).
 - Antivírus: ainda não há (`IMalwareScanner` no-op é o ponto de extensão).
 
 #### E-mail
@@ -519,7 +523,7 @@ sem paralelismo (executada depois das outras), para medir a importação e não 
   medidas do SIGH; o histórico importado entra como outra fonte).
 
 #### Medidas disciplinares (fluxo do RH)
-O RH não usa o processo em etapas. O fluxo real é: o auxiliar de escritório **registra** a medida já decidida e
+O SIGH só registra e aprova medidas: o processo em etapas foi removido. O fluxo é: o auxiliar de escritório **registra** a medida já decidida e
 o encarregado do RH **aprova** ou **rejeita**. A API (`/api/v1/disciplinary-records`) é uma fachada sobre o domínio
 existente: cada operação executa, numa única transação, as etapas reais do `DisciplinaryCase` (criar, abrir, vincular
 o acusado, ocorrências, investigação, decisão submetida; na aprovação: aprovar, criar e aplicar a medida e concluir).
@@ -534,8 +538,10 @@ o acusado, ocorrências, investigação, decisão submetida; na aprovação: apr
 - Anexos (carta assinada, escaneada ou fotografada) usam as evidências: com a medida pendente ou aprovada, nunca cancelada.
 - Avisos no sistema e por e-mail (`Records:NotifyByEmail`, padrão `true`); pendências há mais de
   `Records:PendingApprovalAlertDays` (padrão 3) dias geram um aviso por dia para os aprovadores.
-- As permissões do processo em etapas continuam no código, mas nenhum perfil semeado as recebe (exceto as de
-  evidência); as telas dele saíram do menu e das rotas.
+- O processo em etapas foi removido (endpoints, casos de uso, validadores, permissões, hooks e tipos do front). Das
+  permissões `Disciplinary.Cases.*` só restam `AddEvidence` e `RemoveEvidence`, que os anexos usam (o código ficou com
+  o prefixo antigo para não migrar os vínculos gravados). O seed desativa as 13 que saíram e as retira de qualquer
+  perfil em bancos existentes, com um log por perfil. As tabelas do domínio continuam: a medida é um `DisciplinaryCase`.
 
 #### Perfis (fixos no seed) e validade
 | Permissão | Administrador | RH – Registro | RH – Aprovador | Jurídico | Gestor |
@@ -573,7 +579,7 @@ desativado; o perfil Gestor exige pelo menos uma gerência. Toda atribuição/re
 
 #### Escopo por gerência (no servidor)
 `IAccessScope`: escopo total com `Disciplinary.Records.ViewAll`; senão, as gerências vigentes do usuário. Aplicado
-em funcionários, medidas, processos, relatórios, dashboard, CSV, download de evidências, notificações e trilha de
+em funcionários, medidas, relatórios, dashboard, CSV, download de evidências, notificações e trilha de
 auditoria. Fora do escopo: listas sem o registro e detalhe `404` (nunca `403`). Uma medida é visível se o funcionário
 pertence **hoje** a uma gerência do escopo (o histórico acompanha a pessoa); a gerência da época fica em
 `DisciplinaryCaseEmployee.ManagementUnitIdAtTime`. `RouteScopeCoverageTests` falha se surgir uma rota GET sem
@@ -587,12 +593,12 @@ do stamp dura no máximo 30 s (`Auth:SecurityStampCacheSeconds`). A desativaçã
 refresh é negado para usuário inativo. O front renova o token e recarrega as permissões.
 
 #### Auditoria
-Toda alteração de processos (e subentidades), evidências, funcionários, usuários, perfis, permissões e tipos de infração
+Toda alteração de medidas (e subentidades), evidências, funcionários, usuários, perfis, permissões e tipos de infração
 gera um registro em `AuditLogs` (campos alterados com valor antigo/novo, usuário, data UTC, IP, correlation id). Eventos de
 segurança (login, falha, bloqueio, troca/redefinição de senha, logout, reuso de token, mudança de perfis/permissões,
 download de evidência) são gravados explicitamente. Senhas, hashes de token, segredos, caminho do storage, CPF e conteúdo
 de arquivo nunca são gravados (`AuditPolicy`). A trilha só recebe inserções. Consulta: `GET /api/v1/audit-logs`
-(permissão `Audit.View`) e `GET /api/v1/disciplinary-cases/{id}/audit-trail`.
+(permissão `Audit.View`) e `GET /api/v1/disciplinary-cases/{id}/audit-trail` (a linha do tempo de uma medida).
 **Auditoria de acesso** (`Audit.ViewAccess`, do Administrador): `GET /api/v1/audit-logs/access` e
 `GET /api/v1/audit-logs/access/users`. Só contas, perfis, gerências de usuários, gerências, motivos e eventos de
 segurança (login, senha, bloqueio, link de definição de senha, primeiro administrador, recuperação pelo TI), das empresas

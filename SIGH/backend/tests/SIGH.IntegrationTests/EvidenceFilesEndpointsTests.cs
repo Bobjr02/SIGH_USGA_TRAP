@@ -6,15 +6,14 @@ using System.Text;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using SIGH.Api.Contracts.Disciplinary;
+using SIGH.Api.Controllers;
 using SIGH.Application.Common.Models;
-using SIGH.Application.Disciplinary.DisciplinaryCases.AddEvidence;
-using SIGH.Application.Disciplinary.DisciplinaryCases.CancelDisciplinaryCase;
-using SIGH.Application.Disciplinary.DisciplinaryCases.CreateDisciplinaryCase;
-using SIGH.Application.Disciplinary.DisciplinaryCases.GetDisciplinaryCaseById;
 using SIGH.Application.Disciplinary.Evidences;
+using SIGH.Application.Disciplinary.Records;
 using SIGH.Application.Security;
 using SIGH.Domain.Disciplinary.Enums;
+using SIGH.Domain.Employees.Entities;
+using SIGH.Domain.Employees.Enums;
 using SIGH.IntegrationTests.Infrastructure;
 using SIGH.Persistence.Auditing;
 using SIGH.Persistence.Context;
@@ -22,7 +21,10 @@ using Xunit;
 
 namespace SIGH.IntegrationTests;
 
-/// <summary>Upload, download e imutabilidade dos arquivos de evidência, contra SQL Server e disco reais.</summary>
+/// <summary>
+/// Upload, download e imutabilidade dos arquivos de evidência (os anexos das medidas), contra SQL Server e disco reais.
+/// Cada teste anexa a uma medida registrada pelo fluxo de /api/v1/disciplinary-records.
+/// </summary>
 public class EvidenceFilesEndpointsTests : IntegrationTestBase
 {
     // PDF mínimo, mas real (abre em leitores de PDF).
@@ -79,8 +81,13 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
         var detail = await GetCaseAsync(admin, caseId);
         var evidence = detail.Evidences.Should().ContainSingle().Subject;
         evidence.HasFile.Should().BeTrue();
-        evidence.IntegrityHash.Should().Be(expectedHash);
-        evidence.FileUploadedByName.Should().Be("Administrador do Sistema");
+        evidence.OriginalFileName.Should().Be("Relatório final.pdf");
+        await using (var scope = Factory.Services.CreateAsyncScope())
+        {
+            var row = await scope.ServiceProvider.GetRequiredService<SighDbContext>().DisciplinaryEvidences.AsNoTracking().SingleAsync(e => e.Id == evidenceId);
+            row.IntegrityHash.Should().Be(expectedHash);
+            row.FileUploadedByUserId.Should().Be(CustomWebApplicationFactory.AdminUserId);
+        }
     }
 
     // JPEG mínimo (SOI + APP0/JFIF + EOI).
@@ -117,7 +124,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
         using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var created = await admin.PostAsJsonAsync($"/api/v1/disciplinary-cases/{caseId}/evidences",
-            new AddEvidenceHttpRequest(EvidenceType.Text, "Depoimento", DateTimeOffset.UtcNow, Description: "Relato digitado pela testemunha."));
+            new DisciplinaryCasesController.AddEvidenceHttpRequest(EvidenceType.Text, "Depoimento", DateTimeOffset.UtcNow, Description: "Relato digitado pela testemunha."));
         created.StatusCode.Should().Be(HttpStatusCode.OK);
         var evidenceId = (await created.Content.ReadFromJsonAsync<Result<AddEvidenceResponse>>())!.Data!.Id;
 
@@ -175,18 +182,21 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     }
 
     [Fact]
-    public async Task CancelledCase_AcceptsNoNewEvidenceAndNoFile()
+    public async Task CancelledRecord_AcceptsNoNewEvidenceAndNoFile()
     {
         using var admin = await CreateClientAsync("admin@sigh.test");
+        using var approver = await CreateClientAsync("approver@sigh.test");
         var caseId = await CreateCaseAsync(admin);
         var evidenceId = await CreateFileEvidenceAsync(admin, caseId, EvidenceType.Document);
 
-        (await admin.PostAsJsonAsync($"/api/v1/disciplinary-cases/{caseId}/cancel",
-            new CancelDisciplinaryCaseRequest(caseId, "Cancelado no teste de imutabilidade.")))
+        // Medida rejeitada por outra pessoa e cancelada por quem registrou.
+        (await approver.PostAsJsonAsync($"/api/v1/disciplinary-records/{caseId}/reject", new ReasonInput("Não procede.")))
+            .StatusCode.Should().Be(HttpStatusCode.OK);
+        (await admin.PostAsJsonAsync($"/api/v1/disciplinary-records/{caseId}/cancel", new ReasonInput("Cancelada no teste de imutabilidade.")))
             .StatusCode.Should().Be(HttpStatusCode.OK);
 
         (await admin.PostAsJsonAsync($"/api/v1/disciplinary-cases/{caseId}/evidences",
-            new AddEvidenceHttpRequest(EvidenceType.Document, "Nova evidência", DateTimeOffset.UtcNow)))
+            new DisciplinaryCasesController.AddEvidenceHttpRequest(EvidenceType.Document, "Nova evidência", DateTimeOffset.UtcNow)))
             .StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
         (await UploadAsync(admin, caseId, evidenceId, PdfBytes, "tarde-demais.pdf"))
@@ -194,7 +204,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
 
         (await admin.SendAsync(new HttpRequestMessage(HttpMethod.Delete, $"/api/v1/disciplinary-cases/{caseId}/evidences/{evidenceId}")
         {
-            Content = JsonContent.Create(new { reason = "Tentativa de remover em processo cancelado" })
+            Content = JsonContent.Create(new { reason = "Tentativa de remover em medida cancelada" })
         })).StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -208,7 +218,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
 
         (await DeleteAsync(admin, caseId, evidenceId, "  ")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        (await DeleteAsync(admin, caseId, evidenceId, "Anexada ao processo errado")).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await DeleteAsync(admin, caseId, evidenceId, "Anexada à medida errada")).StatusCode.Should().Be(HttpStatusCode.OK);
 
         (await GetCaseAsync(admin, caseId)).Evidences.Should().BeEmpty();
         (await admin.GetAsync($"/api/v1/disciplinary-cases/{caseId}/evidences/{evidenceId}/file")).StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -217,7 +227,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
         var db = scope.ServiceProvider.GetRequiredService<SighDbContext>();
         var row = await db.DisciplinaryEvidences.IgnoreQueryFilters().AsNoTracking().SingleAsync(e => e.Id == evidenceId);
         row.IsDeleted.Should().BeTrue();
-        row.RemovalReason.Should().Be("Anexada ao processo errado");
+        row.RemovalReason.Should().Be("Anexada à medida errada");
         row.DeletedBy.Should().Be(CustomWebApplicationFactory.AdminUserId);
         File.Exists(Path.Combine(Factory.StorageRoot, row.StorageReference!)).Should().BeTrue("o arquivo é preservado");
 
@@ -239,7 +249,7 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
     }
 
     [Fact]
-    public async Task CreateCaseAttachAndDownload_ProduceTheExpectedAuditRecordsWithoutSensitiveData()
+    public async Task RegisterAttachAndDownload_ProduceTheExpectedAuditRecordsWithoutSensitiveData()
     {
         using var admin = await CreateClientAsync("admin@sigh.test");
         var caseId = await CreateCaseAsync(admin);
@@ -286,27 +296,48 @@ public class EvidenceFilesEndpointsTests : IntegrationTestBase
             Content = JsonContent.Create(new { reason })
         });
 
-    private static async Task<Guid> CreateCaseAsync(HttpClient client)
+    /// <summary>Registra uma medida (advertência escrita) de um funcionário novo e devolve o id dela.</summary>
+    private async Task<Guid> CreateCaseAsync(HttpClient client)
     {
-        var response = await client.PostAsJsonAsync("/api/v1/disciplinary-cases", new CreateDisciplinaryCaseHttpRequest(
-            CaseNumber: $"EVD-{Guid.NewGuid():N}"[..12],
-            CompanyId: SIGH.Persistence.Seeds.DatabaseSeeder.DefaultCompanyId,
-            Title: "Processo com evidências",
-            Description: "Processo usado nos testes de evidência."));
-        response.IsSuccessStatusCode.Should().BeTrue(await response.Content.ReadAsStringAsync());
-        return (await response.Content.ReadFromJsonAsync<Result<CreateDisciplinaryCaseResponse>>())!.Data!.Id;
+        Guid employeeId;
+        await using (var scope = Factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<SighDbContext>();
+            var company = SIGH.Persistence.Seeds.DatabaseSeeder.DefaultCompanyId;
+            var unit = ManagementUnit.Create(company, "Unidade dos anexos");
+            var jobTitle = JobTitle.Create(company, "Cargo dos anexos");
+            var employee = Employee.Create(
+                companyId: company,
+                employeeNumber: $"EVD{Guid.NewGuid():N}"[..12],
+                fullName: "Funcionário dos anexos",
+                cpf: "52998224725",
+                admissionDate: DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-1)),
+                jobTitleId: jobTitle.Id,
+                managementUnitId: unit.Id,
+                initialStatus: EmployeeStatus.Active);
+            db.ManagementUnits.Add(unit);
+            db.JobTitles.Add(jobTitle);
+            db.Employees.Add(employee);
+            await db.SaveChangesAsync();
+            employeeId = employee.Id;
+        }
+
+        var infraction = await ReferenceData.InfractionTypeAsync(Factory);
+        var today = BusinessCalendar.Today(Factory.Clock.UtcNow);
+        var record = await ReferenceData.RegisterAsync(client, ReferenceData.Warning(employeeId, infraction, today));
+        return record.Summary.Id;
     }
 
     private static async Task<Guid> CreateFileEvidenceAsync(HttpClient client, Guid caseId, EvidenceType type)
     {
         var response = await client.PostAsJsonAsync($"/api/v1/disciplinary-cases/{caseId}/evidences",
-            new AddEvidenceHttpRequest(type, "Documento da evidência", DateTimeOffset.UtcNow));
+            new DisciplinaryCasesController.AddEvidenceHttpRequest(type, "Documento da evidência", DateTimeOffset.UtcNow));
         response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
         return (await response.Content.ReadFromJsonAsync<Result<AddEvidenceResponse>>())!.Data!.Id;
     }
 
-    private static async Task<GetDisciplinaryCaseByIdResponse> GetCaseAsync(HttpClient client, Guid caseId) =>
-        (await client.GetFromJsonAsync<Result<GetDisciplinaryCaseByIdResponse>>($"/api/v1/disciplinary-cases/{caseId}"))!.Data!;
+    private static async Task<RecordDetailDto> GetCaseAsync(HttpClient client, Guid caseId) =>
+        (await client.GetFromJsonAsync<Result<RecordDetailDto>>($"/api/v1/disciplinary-records/{caseId}"))!.Data!;
 
     private async Task<HttpClient> CreateClientAsync(string email)
     {

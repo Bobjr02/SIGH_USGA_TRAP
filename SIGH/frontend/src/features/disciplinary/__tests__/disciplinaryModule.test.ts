@@ -4,21 +4,9 @@ import {
   Result,
   PagedResult,
   ProblemDetails,
-  InfractionSeverity,
-  DisciplinaryCaseStatus,
-  GetDisciplinaryCasesQuery,
 } from '../types';
-import { createDisciplinaryCaseSchema } from '../schemas';
 
 describe('Disciplinary Module Integration Tests', () => {
-  it('allows blank caseNumber so backend generates process number authoritatively', () => {
-    const parsedBlankCase = createDisciplinaryCaseSchema.safeParse({
-      companyId: '11111111-1111-1111-1111-111111111111',
-      title: 'Processo sem numero local autoritativo',
-    });
-    expect(parsedBlankCase.success).toBe(true);
-  });
-
   it('extracts field validation errors, 403 detail, 409 conflict, and 404 not found from ProblemDetails', () => {
     const badRequestError = {
       response: {
@@ -46,7 +34,7 @@ describe('Disciplinary Module Integration Tests', () => {
           type: 'https://tools.ietf.org/html/rfc7231#section-6.5.3',
           title: 'Forbidden',
           status: 403,
-          detail: 'Você não possui a permissão Disciplinary.Cases.ApproveDecision para executar esta ação.',
+          detail: 'Você não possui a permissão Disciplinary.InfractionTypes.Create para executar esta ação.',
         } as ProblemDetails,
       },
     };
@@ -57,11 +45,11 @@ describe('Disciplinary Module Integration Tests', () => {
         status: 409,
         data: {
           title: 'Conflict',
-          detail: 'Já existe um processo em andamento para este funcionário nesta empresa.',
+          detail: 'Já existe um tipo de infração cadastrado com este código.',
         } as ProblemDetails,
       },
     };
-    expect(extractErrorMessage(conflictError)).toContain('Já existe um processo em andamento');
+    expect(extractErrorMessage(conflictError)).toContain('Já existe um tipo de infração');
 
     const notFoundError = {
       response: {
@@ -75,26 +63,9 @@ describe('Disciplinary Module Integration Tests', () => {
     expect(extractErrorMessage(notFoundError)).toContain('Tipo de infração com ID informado');
   });
 
-  it('supports filters for case list queries', () => {
-    const filters: GetDisciplinaryCasesQuery = {
-      page: 1,
-      pageSize: 10,
-      companyId: '11111111-1111-1111-1111-111111111111',
-      status: DisciplinaryCaseStatus.UnderInvestigation,
-      severity: InfractionSeverity.High,
-      searchTerm: 'Faltas',
-      startDate: '2026-01-01',
-      endDate: '2026-12-31',
-      responsibleId: '33333333-3333-3333-3333-333333333333',
-      employeeId: '44444444-4444-4444-4444-444444444444',
-    };
-    expect(filters.responsibleId).toBeDefined();
-    expect(filters.employeeId).toBeDefined();
-  });
-
   it('validates HTTP contract Result and PagedResult structure', () => {
     const pagedSample: PagedResult<any> = {
-      items: [{ id: '1', caseNumber: 'PROC-1' }],
+      items: [{ id: '1', code: 'LEVE-01' }],
       pageNumber: 1,
       pageSize: 10,
       totalCount: 1,

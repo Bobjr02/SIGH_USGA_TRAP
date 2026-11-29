@@ -5,10 +5,10 @@ using System.Text.Json;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using SIGH.Api.Contracts.Disciplinary;
+using SIGH.Api.Controllers;
 using SIGH.Application.Common.Authorization;
 using SIGH.Application.Common.Models;
-using SIGH.Application.Disciplinary.DisciplinaryCases.AddEvidence;
+using SIGH.Application.Disciplinary.Evidences;
 using SIGH.Application.Disciplinary.Records;
 using SIGH.Domain.Disciplinary.Enums;
 using SIGH.Domain.Employees.Enums;
@@ -231,7 +231,7 @@ public class DisciplinaryRecordsTests : IntegrationTestBase
     private static async Task<HttpStatusCode> AttachAsync(HttpClient client, Guid recordId, string title)
     {
         var created = await client.PostAsJsonAsync($"/api/v1/disciplinary-cases/{recordId}/evidences",
-            new AddEvidenceHttpRequest(EvidenceType.Document, title, DateTimeOffset.UtcNow));
+            new DisciplinaryCasesController.AddEvidenceHttpRequest(EvidenceType.Document, title, DateTimeOffset.UtcNow));
         if (!created.IsSuccessStatusCode)
             return created.StatusCode;
         var evidenceId = (await created.Content.ReadFromJsonAsync<Result<AddEvidenceResponse>>())!.Data!.Id;
@@ -270,6 +270,42 @@ public class DisciplinaryRecordsTests : IntegrationTestBase
         }
         var terminated = await ReferenceData.EmployeeIdAsync(Factory, "50090012");
         (await Rejects(basic with { EmployeeId = terminated })).Should().Contain("desligado");
+    }
+
+    /// <summary>
+    /// Apoio à decisão sobre uma medida do fluxo do RH. Antes coberto pelo processo em etapas (removido): a suspensão
+    /// aprovada entra na contagem do funcionário.
+    /// </summary>
+    [Fact]
+    public async Task DecisionSupport_SumsTheApprovedMeasuresOfTheEmployee()
+    {
+        using var registrar = await Registrar();
+        var suspension = ReferenceData.Warning(_employee, _infraction, _today) with
+        {
+            MeasureType = DisciplinaryMeasureType.Suspension,
+            SuspensionStart = _today,
+            SuspensionEnd = _today.AddDays(2),
+        };
+        var record = await ReferenceData.RegisterAsync(registrar, suspension);
+        using var approver = await Approver();
+        (await approver.PostAsync($"/api/v1/disciplinary-records/{record.Summary.Id}/approve", null)).EnsureSuccessStatusCode();
+
+        var response = await registrar.GetAsync($"/api/v1/employees/{_employee}/decision-support");
+        response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+        var summary = (await response.Content.ReadFromJsonAsync<Result<SIGH.Application.Employees.DecisionSupport.EmployeeDecisionSupportDto>>())!.Data!;
+
+        summary.TotalMeasures.Should().Be(1);
+        summary.Suspensions.Should().Be(1);
+        summary.SuspensionDays.Should().Be(3, "conta o primeiro e o último dia");
+        summary.Warnings.Should().Be(0);
+        summary.ByInfractionType.Should().ContainSingle(c => c.Label == "Falta injustificada" && c.Count == 1);
+        summary.MeasuresLast6Months.Should().Be(1);
+        summary.LastMeasureAt.Should().NotBeNull();
+        summary.Sources.Should().Equal("SIGH");
+
+        (await registrar.GetAsync($"/api/v1/employees/{Guid.NewGuid()}/decision-support")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        using var unprivileged = await AccessTestHelpers.LoginAsync(Factory, "unprivileged@sigh.test");
+        (await unprivileged.GetAsync($"/api/v1/employees/{_employee}/decision-support")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
     [Fact]

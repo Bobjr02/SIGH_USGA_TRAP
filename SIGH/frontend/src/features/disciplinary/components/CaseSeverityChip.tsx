@@ -1,13 +1,13 @@
 import React from 'react';
 import { Chip, ChipProps } from '@mui/material';
-import { InfractionSeverity, DisciplinaryCasePriority } from '../types';
+import { InfractionSeverity } from '../types';
 
 interface CaseSeverityChipProps {
-  severity: InfractionSeverity | DisciplinaryCasePriority | number;
+  severity: InfractionSeverity | number;
   size?: ChipProps['size'];
 }
 
-export const getSeverityLabel = (sev: InfractionSeverity | DisciplinaryCasePriority | number): string => {
+export const getSeverityLabel = (sev: InfractionSeverity | number): string => {
   switch (Number(sev)) {
     case InfractionSeverity.Low:
       return 'Baixa';
@@ -22,7 +22,7 @@ export const getSeverityLabel = (sev: InfractionSeverity | DisciplinaryCasePrior
   }
 };
 
-export const getSeverityColor = (sev: InfractionSeverity | DisciplinaryCasePriority | number): ChipProps['color'] => {
+export const getSeverityColor = (sev: InfractionSeverity | number): ChipProps['color'] => {
   switch (Number(sev)) {
     case InfractionSeverity.Low:
       return 'success';

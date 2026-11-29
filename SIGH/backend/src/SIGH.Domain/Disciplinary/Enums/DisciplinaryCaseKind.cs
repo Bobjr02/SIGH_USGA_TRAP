@@ -1,7 +1,8 @@
 namespace SIGH.Domain.Disciplinary.Enums;
 
 /// <summary>
-/// Process: processo em etapas (rascunho, abertura, investigação...), mantido no código mas fora do menu.
+/// Process: processo em etapas (rascunho, abertura, investigação...). Os endpoints que o criavam foram removidos;
+/// o valor fica porque é o padrão da coluna e pode existir em bancos antigos.
 /// Record: medida registrada pelo fluxo simplificado do RH (registrar → aprovar/rejeitar), que executa
 /// as mesmas etapas do domínio numa transação.
 /// </summary>

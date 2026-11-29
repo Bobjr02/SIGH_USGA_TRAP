@@ -4,10 +4,10 @@ using System.Text.Json;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using SIGH.Api.Contracts.Disciplinary;
+using SIGH.Api.Controllers;
 using SIGH.Application.Common.Authorization;
 using SIGH.Application.Common.Models;
-using SIGH.Application.Disciplinary.DisciplinaryCases.AddEvidence;
+using SIGH.Application.Disciplinary.Evidences;
 using SIGH.Application.Disciplinary.Records;
 using SIGH.Demo;
 using SIGH.Domain.Disciplinary.Enums;
@@ -246,7 +246,7 @@ public sealed class MixedProfilesScenario
     private static async Task<Guid> AttachAsync(HttpClient registrar, Guid recordId)
     {
         var created = await registrar.PostAsJsonAsync($"/api/v1/disciplinary-cases/{recordId}/evidences",
-            new AddEvidenceHttpRequest(EvidenceType.Document, "Carta assinada (fictícia)", DateTimeOffset.UtcNow));
+            new DisciplinaryCasesController.AddEvidenceHttpRequest(EvidenceType.Document, "Carta assinada (fictícia)", DateTimeOffset.UtcNow));
         created.IsSuccessStatusCode.Should().BeTrue(await created.Content.ReadAsStringAsync());
         var evidenceId = (await created.Content.ReadFromJsonAsync<Result<AddEvidenceResponse>>())!.Data!.Id;
         using var form = new MultipartFormDataContent();

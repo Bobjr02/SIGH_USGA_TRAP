@@ -40,7 +40,7 @@ describe('session restore on app load', () => {
   it('goes to /login when there is no valid refresh cookie', async () => {
     server.use(refreshFails());
 
-    renderApp('/disciplinary/cases');
+    renderApp('/medidas');
 
     expect(await screen.findByRole('heading', { name: 'Bem-vindo de volta!' })).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/login');

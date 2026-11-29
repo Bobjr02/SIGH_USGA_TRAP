@@ -5,11 +5,11 @@ using System.Text.Json;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using SIGH.Api.Contracts.Disciplinary;
+using SIGH.Api.Controllers;
 using SIGH.Demo;
 using SIGH.Application.Common.Authorization;
 using SIGH.Application.Common.Models;
-using SIGH.Application.Disciplinary.DisciplinaryCases.AddEvidence;
+using SIGH.Application.Disciplinary.Evidences;
 using SIGH.Application.Disciplinary.Records;
 using SIGH.Domain.Disciplinary.Enums;
 using SIGH.Domain.Notifications.Entities;
@@ -129,7 +129,7 @@ public sealed class CompanyScenario
         (await trapAdmin.PostAsync($"/api/v1/disciplinary-records/{approved.Summary.Id}/approve", null)).EnsureSuccessStatusCode();
 
         var created = await registrar.PostAsJsonAsync($"/api/v1/disciplinary-cases/{pending.Summary.Id}/evidences",
-            new AddEvidenceHttpRequest(EvidenceType.Document, "Carta assinada da Trapiche", DateTimeOffset.UtcNow));
+            new DisciplinaryCasesController.AddEvidenceHttpRequest(EvidenceType.Document, "Carta assinada da Trapiche", DateTimeOffset.UtcNow));
         created.IsSuccessStatusCode.Should().BeTrue(await created.Content.ReadAsStringAsync());
         var evidenceId = (await created.Content.ReadFromJsonAsync<Result<AddEvidenceResponse>>())!.Data!.Id;
         using (var form = new MultipartFormDataContent())

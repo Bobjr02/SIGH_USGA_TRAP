@@ -5,7 +5,7 @@ using SIGH.Application.Interfaces.Repositories.Disciplinary;
 using SIGH.Domain.Disciplinary.Entities;
 using SIGH.Domain.Disciplinary.Enums;
 
-namespace SIGH.Application.Disciplinary.DisciplinaryCases.AddEvidence;
+namespace SIGH.Application.Disciplinary.Evidences;
 
 public class AddEvidenceUseCase : IAddEvidenceUseCase
 {

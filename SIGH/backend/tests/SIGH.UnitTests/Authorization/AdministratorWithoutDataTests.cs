@@ -26,11 +26,11 @@ public class AdministratorWithoutDataTests
     [
         [SystemRoles.HrRegistrar, Perms(
             PermissionCodes.DisciplinaryRecords.View, PermissionCodes.DisciplinaryRecords.ViewAll, PermissionCodes.DisciplinaryRecords.Register,
-            PermissionCodes.Employees.View, PermissionCodes.DisciplinaryCases.AddEvidence,
+            PermissionCodes.Employees.View, PermissionCodes.DisciplinaryEvidences.AddEvidence,
             PermissionCodes.Notifications.View, PermissionCodes.Notifications.Read)],
         [SystemRoles.HrApprover, Perms(
             PermissionCodes.DisciplinaryRecords.View, PermissionCodes.DisciplinaryRecords.ViewAll, PermissionCodes.DisciplinaryRecords.Approve,
-            PermissionCodes.Employees.View, PermissionCodes.DisciplinaryCases.AddEvidence, PermissionCodes.DisciplinaryCases.RemoveEvidence,
+            PermissionCodes.Employees.View, PermissionCodes.DisciplinaryEvidences.AddEvidence, PermissionCodes.DisciplinaryEvidences.RemoveEvidence,
             PermissionCodes.Notifications.View, PermissionCodes.Notifications.Read)],
         [SystemRoles.Legal, Perms(
             PermissionCodes.DisciplinaryRecords.View, PermissionCodes.DisciplinaryRecords.ViewAll, PermissionCodes.Employees.View,

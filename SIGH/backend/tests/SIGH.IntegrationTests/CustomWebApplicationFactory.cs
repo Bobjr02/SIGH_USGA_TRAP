@@ -151,8 +151,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
     }
 
     /// <summary>
-    /// Perfil SÓ DE TESTE com todas as permissões (inclusive as do processo em etapas, que nenhum perfil
-    /// semeado recebe). Mantém os testes antigos dos endpoints legados; os testes de perfis usam os perfis reais.
+    /// Perfil SÓ DE TESTE com todas as permissões que existem (os testes de perfis usam os perfis reais).
     /// </summary>
     public const string FullAccessTestRoleName = "IntegrationTests.FullAccess";
 

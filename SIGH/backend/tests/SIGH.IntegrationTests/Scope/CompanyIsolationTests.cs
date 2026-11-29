@@ -73,8 +73,6 @@ public class CompanyIsolationTests : IClassFixture<CustomWebApplicationFactory>
         ["GET /api/v1/disciplinary-records/overview"] = (Probe)Contains(_ => "/api/v1/disciplinary-records/overview", s => s.TrapRecordNumber),
         ["GET /api/v1/disciplinary-records/pending-count"] = (Probe)Number(_ => "/api/v1/disciplinary-records/pending-count", d => d.GetInt32()),
 
-        ["GET /api/v1/disciplinary-cases"] = (Probe)Contains(_ => "/api/v1/disciplinary-cases?pageSize=100", s => s.TrapRecord.ToString()),
-        ["GET /api/v1/disciplinary-cases/{id:guid}"] = (Probe)Found(s => $"/api/v1/disciplinary-cases/{s.TrapRecord}"),
         ["GET /api/v1/disciplinary-cases/{id:guid}/audit-trail"] = (Probe)Found(s => $"/api/v1/disciplinary-cases/{s.TrapRecord}/audit-trail"),
         ["GET /api/v1/disciplinary-cases/{caseId:guid}/evidences/{evidenceId:guid}/file"] =
             (Probe)Found(s => $"/api/v1/disciplinary-cases/{s.TrapRecord}/evidences/{s.TrapEvidence}/file"),
@@ -147,32 +145,11 @@ public class CompanyIsolationTests : IClassFixture<CustomWebApplicationFactory>
         ["POST /api/v1/disciplinary-records/{id:guid}/reject"] = new(s => Json(HttpMethod.Post, Rec(s) + "/reject", new { reason = "Sonda." }), Rec),
         ["POST /api/v1/disciplinary-records/{id:guid}/cancel"] = new(s => Json(HttpMethod.Post, Rec(s) + "/cancel", new { reason = "Sonda." }), Rec),
 
-        // Anexos.
-        ["POST /api/v1/disciplinary-cases/{caseId:guid}/evidences/{evidenceId:guid}/file"] = new(s => File($"{Case(s)}/evidences/{s.TrapEvidence}/file"), Rec),
-        ["DELETE /api/v1/disciplinary-cases/{caseId:guid}/evidences/{evidenceId:guid}"] = new(s => Json(HttpMethod.Delete, $"{Case(s)}/evidences/{s.TrapEvidence}", new { reason = "Sonda." }), Rec),
-
-        // Processo em etapas (legado, fora do menu).
-        ["POST /api/v1/disciplinary-cases"] = new(_ => Json(HttpMethod.Post, "/api/v1/disciplinary-cases",
-            new { caseNumber = "PROC-SONDA", companyId = DatabaseSeeder.TrapicheCompanyId, title = "Sonda", description = "Sonda de isolamento." }), Rec),
-        ["POST /api/v1/disciplinary-cases/{id:guid}/open"] = new(s => Json(HttpMethod.Post, Case(s) + "/open"), Rec),
-        ["POST /api/v1/disciplinary-cases/{id:guid}/start-investigation"] = new(s => Json(HttpMethod.Post, Case(s) + "/start-investigation"), Rec),
-        ["POST /api/v1/disciplinary-cases/{id:guid}/submit-for-decision"] = new(s => Json(HttpMethod.Post, Case(s) + "/submit-for-decision"), Rec),
-        ["POST /api/v1/disciplinary-cases/{id:guid}/approve-decision"] = new(s => Json(HttpMethod.Post, Case(s) + "/approve-decision"), Rec),
-        ["POST /api/v1/disciplinary-cases/{id:guid}/reject-decision"] = new(s => Json(HttpMethod.Post, Case(s) + "/reject-decision", new { reason = "Sonda." }), Rec),
-        ["POST /api/v1/disciplinary-cases/{id:guid}/occurrences"] = new(s => Json(HttpMethod.Post, Case(s) + "/occurrences",
-            new { occurrenceDate = DateTimeOffset.UtcNow.AddDays(-1), description = "Sonda de isolamento.", infractionTypeId = s.TrapInfraction }), Rec),
-        ["POST /api/v1/disciplinary-cases/{id:guid}/employees"] = new(s => Json(HttpMethod.Post, Case(s) + "/employees",
-            new { disciplinaryCaseId = s.TrapRecord, employeeId = s.TrapEmployee, role = (int)CaseEmployeeRole.Witness }), Rec),
+        // Anexos (o que sobrou de /disciplinary-cases depois da remoção do processo em etapas).
         ["POST /api/v1/disciplinary-cases/{id:guid}/evidences"] = new(s => Json(HttpMethod.Post, Case(s) + "/evidences",
             new { evidenceType = (int)EvidenceType.Document, title = "Sonda", collectedAt = DateTimeOffset.UtcNow }), Rec),
-        ["POST /api/v1/disciplinary-cases/{id:guid}/decisions"] = new(s => Json(HttpMethod.Post, Case(s) + "/decisions",
-            new { decisionType = (int)DecisionType.FormalWarning, summary = "Sonda", reasoning = "Sonda de isolamento." }), Rec),
-        ["POST /api/v1/disciplinary-cases/{id:guid}/measures"] = new(s => Json(HttpMethod.Post, Case(s) + "/measures",
-            new { disciplinaryDecisionId = Guid.NewGuid(), employeeId = s.TrapEmployee, measureType = (int)DisciplinaryMeasureType.WrittenWarning, reason = "Sonda", effectiveFrom = DateTimeOffset.UtcNow }), Rec),
-        ["POST /api/v1/disciplinary-cases/{id:guid}/cancel"] = new(s => Json(HttpMethod.Post, Case(s) + "/cancel",
-            new { disciplinaryCaseId = s.TrapRecord, cancellationReason = "Sonda de isolamento." }), Rec),
-        ["POST /api/v1/disciplinary-cases/{id:guid}/conclude"] = new(s => Json(HttpMethod.Post, Case(s) + "/conclude",
-            new { disciplinaryCaseId = s.TrapRecord, conclusionSummary = "Sonda de isolamento." }), Rec),
+        ["POST /api/v1/disciplinary-cases/{caseId:guid}/evidences/{evidenceId:guid}/file"] = new(s => File($"{Case(s)}/evidences/{s.TrapEvidence}/file"), Rec),
+        ["DELETE /api/v1/disciplinary-cases/{caseId:guid}/evidences/{evidenceId:guid}"] = new(s => Json(HttpMethod.Delete, $"{Case(s)}/evidences/{s.TrapEvidence}", new { reason = "Sonda." }), Rec),
 
         // Funcionários (cadastro manual legado).
         ["POST /api/v1/employees"] = new(s => Json(HttpMethod.Post, "/api/v1/employees", new

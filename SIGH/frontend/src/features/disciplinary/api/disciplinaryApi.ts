@@ -7,24 +7,6 @@ import {
   CreateInfractionTypeResponse,
   UpdateInfractionTypeRequest,
   GetInfractionTypesQuery,
-  DisciplinaryCaseSummaryDto,
-  DisciplinaryCaseDetailDto,
-  CreateDisciplinaryCaseRequest,
-  CreateDisciplinaryCaseResponse,
-  GetDisciplinaryCasesQuery,
-  OpenCaseRequest,
-  StartInvestigationRequest,
-  SubmitCaseForDecisionRequest,
-  RecordDecisionRequest,
-  ApproveDecisionRequest,
-  RejectDecisionRequest,
-  AddOccurrenceRequest,
-  AddEmployeeRequest,
-  AddEvidenceRequest,
-  AddEvidenceResponse,
-  ApplyMeasureRequest,
-  CancelCaseRequest,
-  ConcludeCaseRequest,
 } from '../types';
 
 export function extractErrorMessage(error: any): string {
@@ -76,31 +58,6 @@ export function extractErrorMessage(error: any): string {
 
   if (error.message) return error.message;
   return 'Erro de conexão com o servidor.';
-}
-
-export function mapDisciplinaryCasesQueryParams(filters?: GetDisciplinaryCasesQuery): Record<string, any> | undefined {
-  if (!filters) return undefined;
-  const rawParams: Record<string, any> = {
-    CompanyId: filters.companyId || undefined,
-    Status: filters.status !== undefined && filters.status !== null && (filters.status as any) !== 'all' ? filters.status : undefined,
-    Priority: filters.priority !== undefined && filters.priority !== null && (filters.priority as any) !== 'all' ? filters.priority : (filters as any).severity !== undefined && (filters as any).severity !== 'all' ? (filters as any).severity : undefined,
-    ResponsibleEmployeeId: filters.responsibleEmployeeId || filters.responsibleId || undefined,
-    EmployeeId: filters.employeeId || undefined,
-    DateFrom: filters.dateFrom || filters.startDate || undefined,
-    DateTo: filters.dateTo || filters.endDate || undefined,
-    SearchTerm: filters.searchTerm || undefined,
-    PageNumber: filters.pageNumber || filters.page,
-    PageSize: filters.pageSize,
-  };
-
-  const cleaned: Record<string, any> = {};
-  Object.entries(rawParams).forEach(([k, v]) => {
-    if (v !== undefined && v !== null && v !== '') {
-      cleaned[k] = v;
-    }
-  });
-
-  return Object.keys(cleaned).length > 0 ? cleaned : undefined;
 }
 
 export function mapInfractionTypesQueryParams(filters?: GetInfractionTypesQuery): Record<string, any> | undefined {
@@ -168,118 +125,6 @@ export const disciplinaryApi = {
     const response = await api.post<Result<void>>(`/v1/infraction-types/${id}/deactivate`);
     if (!response.data.success) {
       throw new Error(response.data.message || 'Erro ao desativar tipo de infração.');
-    }
-  },
-
-  // --- PROCESSOS DISCIPLINARES ---
-  async getDisciplinaryCases(params?: GetDisciplinaryCasesQuery): Promise<PagedResult<DisciplinaryCaseSummaryDto>> {
-    const cleanedParams = mapDisciplinaryCasesQueryParams(params);
-    const response = await api.get<Result<PagedResult<DisciplinaryCaseSummaryDto>>>('/v1/disciplinary-cases', { params: cleanedParams });
-    if (!response.data.success || !response.data.data) {
-      throw new Error(response.data.message || 'Erro ao carregar processos disciplinares.');
-    }
-    return response.data.data;
-  },
-
-  async getDisciplinaryCaseById(id: string): Promise<DisciplinaryCaseDetailDto> {
-    const response = await api.get<Result<{ caseDetail: DisciplinaryCaseDetailDto } | DisciplinaryCaseDetailDto>>(`/v1/disciplinary-cases/${id}`);
-    if (!response.data.success || !response.data.data) {
-      throw new Error(response.data.message || 'Erro ao carregar processo disciplinar.');
-    }
-    const data = response.data.data as any;
-    return data.caseDetail || data;
-  },
-
-  async createDisciplinaryCase(request: CreateDisciplinaryCaseRequest): Promise<CreateDisciplinaryCaseResponse> {
-    const response = await api.post<Result<CreateDisciplinaryCaseResponse>>('/v1/disciplinary-cases', request);
-    if (!response.data.success || !response.data.data) {
-      throw new Error(response.data.message || 'Erro ao criar processo disciplinar.');
-    }
-    return response.data.data;
-  },
-
-  async openCase(id: string, request?: OpenCaseRequest): Promise<void> {
-    const response = await api.post<Result<void>>(`/v1/disciplinary-cases/${id}/open`, request || {});
-    if (!response.data.success) {
-      throw new Error(response.data.message || 'Erro ao abrir processo disciplinar.');
-    }
-  },
-
-  async startInvestigation(id: string, request?: StartInvestigationRequest): Promise<void> {
-    const response = await api.post<Result<void>>(`/v1/disciplinary-cases/${id}/start-investigation`, request || {});
-    if (!response.data.success) {
-      throw new Error(response.data.message || 'Erro ao iniciar investigação.');
-    }
-  },
-
-  async submitForDecision(id: string, request?: SubmitCaseForDecisionRequest): Promise<void> {
-    const response = await api.post<Result<void>>(`/v1/disciplinary-cases/${id}/submit-for-decision`, request || {});
-    if (!response.data.success) {
-      throw new Error(response.data.message || 'Erro ao submeter processo para decisão.');
-    }
-  },
-
-  async recordDecision(id: string, request: RecordDecisionRequest): Promise<void> {
-    const response = await api.post<Result<void>>(`/v1/disciplinary-cases/${id}/decisions`, request);
-    if (!response.data.success) {
-      throw new Error(response.data.message || 'Erro ao registrar decisão.');
-    }
-  },
-
-  async approveDecision(id: string, request?: ApproveDecisionRequest): Promise<void> {
-    const response = await api.post<Result<void>>(`/v1/disciplinary-cases/${id}/approve-decision`, request || {});
-    if (!response.data.success) {
-      throw new Error(response.data.message || 'Erro ao aprovar decisão.');
-    }
-  },
-
-  async rejectDecision(id: string, request: RejectDecisionRequest): Promise<void> {
-    const response = await api.post<Result<void>>(`/v1/disciplinary-cases/${id}/reject-decision`, request);
-    if (!response.data.success) {
-      throw new Error(response.data.message || 'Erro ao rejeitar decisão.');
-    }
-  },
-
-  async addOccurrence(id: string, request: AddOccurrenceRequest): Promise<void> {
-    const response = await api.post<Result<void>>(`/v1/disciplinary-cases/${id}/occurrences`, request);
-    if (!response.data.success) {
-      throw new Error(response.data.message || 'Erro ao adicionar ocorrência.');
-    }
-  },
-
-  async addEmployee(id: string, request: AddEmployeeRequest): Promise<void> {
-    const response = await api.post<Result<void>>(`/v1/disciplinary-cases/${id}/employees`, request);
-    if (!response.data.success) {
-      throw new Error(response.data.message || 'Erro ao vincular funcionário.');
-    }
-  },
-
-  async addEvidence(id: string, request: AddEvidenceRequest): Promise<AddEvidenceResponse> {
-    const response = await api.post<Result<AddEvidenceResponse>>(`/v1/disciplinary-cases/${id}/evidences`, request);
-    if (!response.data.success || !response.data.data) {
-      throw new Error(response.data.message || 'Erro ao adicionar metadados da evidência.');
-    }
-    return response.data.data;
-  },
-
-  async applyMeasure(id: string, request: ApplyMeasureRequest): Promise<void> {
-    const response = await api.post<Result<void>>(`/v1/disciplinary-cases/${id}/measures`, request);
-    if (!response.data.success) {
-      throw new Error(response.data.message || 'Erro ao aplicar medida disciplinar.');
-    }
-  },
-
-  async cancelCase(id: string, request: CancelCaseRequest): Promise<void> {
-    const response = await api.post<Result<void>>(`/v1/disciplinary-cases/${id}/cancel`, request);
-    if (!response.data.success) {
-      throw new Error(response.data.message || 'Erro ao cancelar processo disciplinar.');
-    }
-  },
-
-  async concludeCase(id: string, request: ConcludeCaseRequest): Promise<void> {
-    const response = await api.post<Result<void>>(`/v1/disciplinary-cases/${id}/conclude`, request);
-    if (!response.data.success) {
-      throw new Error(response.data.message || 'Erro ao concluir processo disciplinar.');
     }
   },
 };

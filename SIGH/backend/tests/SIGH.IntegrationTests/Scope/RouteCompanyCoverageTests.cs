@@ -42,7 +42,8 @@ public class RouteCompanyCoverageTests : IClassFixture<CustomWebApplicationFacto
     public void EveryRoute_IsClassifiedByCompany()
     {
         var routes = AllRoutes();
-        routes.Should().HaveCountGreaterThan(80);
+        // Piso de sanidade (a leitura das rotas funcionou): 79 rotas depois da remoção das 14 do processo em etapas.
+        routes.Should().HaveCountGreaterThan(70);
 
         routes.Where(r => r.Company is null).Select(r => r.Key).Should()
             .BeEmpty("toda rota precisa de [CompanyRoute(...)]: Read, Write, Personal ou NotApplicable (com o motivo)");

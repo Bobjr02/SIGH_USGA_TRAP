@@ -27,9 +27,9 @@ public static class PermissionCodes
     }
 
     /// <summary>
-    /// Fluxo real do RH: registrar a medida já decidida e aprová-la ou rejeitá-la.
-    /// As permissões do processo em etapas (<see cref="DisciplinaryCases"/>) continuam no código,
-    /// mas nenhum perfil semeado as recebe (exceto as de evidência).
+    /// Fluxo do RH: registrar a medida já decidida e aprová-la ou rejeitá-la. É o único fluxo disciplinar:
+    /// o processo em etapas (Disciplinary.Cases.*) foi removido, exceto as permissões de anexo
+    /// (<see cref="DisciplinaryEvidences"/>).
     /// </summary>
     public static class DisciplinaryRecords
     {
@@ -54,23 +54,14 @@ public static class PermissionCodes
         public const string Import = "Employees.Import";
     }
 
-    public static class DisciplinaryCases
+    /// <summary>
+    /// Anexos das medidas (evidências). Os códigos mantêm o prefixo "Disciplinary.Cases." do processo em etapas, que foi
+    /// removido: são os que já estão gravados nos bancos e nos perfis, e trocá-los obrigaria a migrar os vínculos.
+    /// </summary>
+    public static class DisciplinaryEvidences
     {
-        public const string View = "Disciplinary.Cases.View";
-        public const string Create = "Disciplinary.Cases.Create";
-        public const string Open = "Disciplinary.Cases.Open";
-        public const string StartInvestigation = "Disciplinary.Cases.StartInvestigation";
-        public const string SubmitForDecision = "Disciplinary.Cases.SubmitForDecision";
-        public const string ApproveDecision = "Disciplinary.Cases.ApproveDecision";
-        public const string RejectDecision = "Disciplinary.Cases.RejectDecision";
-        public const string AddOccurrence = "Disciplinary.Cases.AddOccurrence";
-        public const string AddEmployee = "Disciplinary.Cases.AddEmployee";
         public const string AddEvidence = "Disciplinary.Cases.AddEvidence";
         public const string RemoveEvidence = "Disciplinary.Cases.RemoveEvidence";
-        public const string RecordDecision = "Disciplinary.Cases.RecordDecision";
-        public const string ApplyMeasure = "Disciplinary.Cases.ApplyMeasure";
-        public const string Cancel = "Disciplinary.Cases.Cancel";
-        public const string Conclude = "Disciplinary.Cases.Conclude";
     }
 
     /// <summary>Importação do histórico disciplinar (planilha de penalidades), até o go-live.</summary>
@@ -143,22 +134,9 @@ public static class PermissionCodes
         new(Employees.UnlinkUser, "Desvincular usuário de funcionário", "Remover o vínculo entre usuário e funcionário."),
         new(Employees.Import, "Importar funcionários", "Importar a base de funcionários exportada do SAP (pré-visualizar e confirmar)."),
 
-        // Processos disciplinares
-        new(DisciplinaryCases.View, "Visualizar processos disciplinares", "Consultar a lista e os detalhes de processos disciplinares."),
-        new(DisciplinaryCases.Create, "Criar processos disciplinares", "Cadastrar novos processos disciplinares."),
-        new(DisciplinaryCases.Open, "Abrir processos disciplinares", "Transicionar processos de rascunho para aberto."),
-        new(DisciplinaryCases.StartInvestigation, "Iniciar investigação", "Iniciar a fase de investigação de processos disciplinares."),
-        new(DisciplinaryCases.SubmitForDecision, "Encaminhar para decisão", "Encaminhar processos investigados para a etapa de decisão."),
-        new(DisciplinaryCases.ApproveDecision, "Aprovar decisões", "Aprovar decisões registradas em processos disciplinares."),
-        new(DisciplinaryCases.RejectDecision, "Rejeitar decisões", "Rejeitar decisões registradas em processos disciplinares."),
-        new(DisciplinaryCases.AddOccurrence, "Registrar ocorrências", "Registrar ocorrências em processos disciplinares."),
-        new(DisciplinaryCases.AddEmployee, "Vincular funcionários a processos", "Vincular funcionários envolvidos a processos disciplinares."),
-        new(DisciplinaryCases.AddEvidence, "Anexar evidências", "Anexar evidências a processos disciplinares."),
-        new(DisciplinaryCases.RemoveEvidence, "Remover evidências", "Remover logicamente evidências de processos disciplinares, informando o motivo."),
-        new(DisciplinaryCases.RecordDecision, "Registrar decisões", "Registrar a decisão fundamentada de processos disciplinares."),
-        new(DisciplinaryCases.ApplyMeasure, "Aplicar medidas disciplinares", "Aplicar medidas disciplinares aos funcionários envolvidos."),
-        new(DisciplinaryCases.Cancel, "Cancelar processos disciplinares", "Cancelar processos disciplinares informando o motivo."),
-        new(DisciplinaryCases.Conclude, "Concluir processos disciplinares", "Concluir formalmente processos disciplinares."),
+        // Anexos das medidas (evidências)
+        new(DisciplinaryEvidences.AddEvidence, "Anexar evidências", "Anexar evidências a processos disciplinares."),
+        new(DisciplinaryEvidences.RemoveEvidence, "Remover evidências", "Remover logicamente evidências de processos disciplinares, informando o motivo."),
 
         // Histórico disciplinar
         new(DisciplinaryHistory.Import, "Importar histórico disciplinar", "Importar a planilha de penalidades anterior ao SIGH e encerrar essa importação."),

@@ -21,7 +21,7 @@ public class DisciplinaryCaseEvidencesController : BaseController
     /// <summary>Anexa o arquivo à evidência. Formatos: pdf, jpg/jpeg, png, webp, mp4, mp3, m4a, docx, xlsx (validados pela assinatura).</summary>
     [HttpPost("{evidenceId:guid}/file")]
     [CompanyRoute(CompanyRouteKind.Write)]
-    [Permission(PermissionCodes.DisciplinaryCases.AddEvidence)]
+    [Permission(PermissionCodes.DisciplinaryEvidences.AddEvidence)]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(typeof(Result<EvidenceFileDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(Result<EvidenceFileDto>), StatusCodes.Status400BadRequest)]
@@ -83,7 +83,7 @@ public class DisciplinaryCaseEvidencesController : BaseController
     /// <summary>Remoção lógica da evidência. Motivo obrigatório; quem removeu vem do token.</summary>
     [HttpDelete("{evidenceId:guid}")]
     [CompanyRoute(CompanyRouteKind.Write)]
-    [Permission(PermissionCodes.DisciplinaryCases.RemoveEvidence)]
+    [Permission(PermissionCodes.DisciplinaryEvidences.RemoveEvidence)]
     [ProducesResponseType(typeof(Result<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(Result<bool>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(Result<bool>), StatusCodes.Status404NotFound)]

@@ -162,7 +162,7 @@ public class DisciplinaryPersistenceTests : IDisposable
         using (var context = CreateDbContext())
         {
             var repo = new DisciplinaryCaseRepository(context);
-            var retrieved = await repo.GetByIdAsync(caseObj.Id);
+            var retrieved = await repo.GetByIdWithDetailsAsync(caseObj.Id);
 
             retrieved.Should().NotBeNull();
             retrieved!.CaseNumber.Should().Be("PROC-2026-001");
@@ -205,9 +205,8 @@ public class DisciplinaryPersistenceTests : IDisposable
 
         using (var context = CreateDbContext())
         {
-            var repo = new DisciplinaryCaseRepository(context);
-            var exists1 = await repo.ExistsByCaseNumberAsync(company1, "PROC-DUP-01");
-            var exists2 = await repo.ExistsByCaseNumberAsync(company2, "PROC-DUP-01");
+            var exists1 = await context.DisciplinaryCases.AnyAsync(c => c.CompanyId == company1 && c.CaseNumber == "PROC-DUP-01");
+            var exists2 = await context.DisciplinaryCases.AnyAsync(c => c.CompanyId == company2 && c.CaseNumber == "PROC-DUP-01");
 
             exists1.Should().BeTrue();
             exists2.Should().BeTrue();
@@ -359,39 +358,6 @@ public class DisciplinaryPersistenceTests : IDisposable
     }
 
     [Theory]
-    [InlineData("  PROC-TRIM-01  ", "PROC-TRIM-01")]
-    [InlineData("proc-trim-02", "proc-trim-02")]
-    public async Task ExistsByCaseNumberAsync_ShouldHandleSpacesCorrectly(string inputNumber, string expectedNumber)
-    {
-        var companyId = Guid.NewGuid();
-        var userId = Guid.NewGuid();
-        var now = DateTimeOffset.UtcNow;
-
-        var caseObj = DisciplinaryCase.Create(
-            caseNumber: expectedNumber,
-            companyId: companyId,
-            title: "Título",
-            description: "Descrição",
-            openedAt: now,
-            openedByUserId: userId);
-
-        using (var context = CreateDbContext())
-        {
-            var repo = new DisciplinaryCaseRepository(context);
-            await repo.AddAsync(caseObj);
-            await context.SaveChangesAsync();
-        }
-
-        using (var context = CreateDbContext())
-        {
-            var repo = new DisciplinaryCaseRepository(context);
-            var exists = await repo.ExistsByCaseNumberAsync(companyId, inputNumber);
-
-            exists.Should().BeTrue();
-        }
-    }
-
-    [Theory]
     [InlineData("  inf-code-01  ")]
     [InlineData("INF-CODE-01")]
     public async Task ExistsByCodeAsync_ShouldNormalizeInputCode(string inputCode)
@@ -447,12 +413,12 @@ public class DisciplinaryPersistenceTests : IDisposable
 
         Guid occurrenceId;
 
-        // Segundo DbContext: carrega o case já persistido (mesmo caminho de GetByIdAsync
-        // usado por AddOccurrenceUseCase em produção) e anexa uma nova Occurrence
+        // Segundo DbContext: carrega o case já persistido (mesmo caminho de GetByIdWithDetailsAsync
+        // usado pela correção de medidas em produção) e anexa uma nova Occurrence
         using (var context = CreateDbContext())
         {
             var repo = new DisciplinaryCaseRepository(context);
-            var loadedCase = await repo.GetByIdAsync(caseObj.Id);
+            var loadedCase = await repo.GetByIdWithDetailsAsync(caseObj.Id);
             loadedCase.Should().NotBeNull();
 
             var occurrence = DisciplinaryOccurrence.Create(

@@ -98,7 +98,7 @@ describe('CaseAuditTimeline', () => {
 
 describe('/audit page', () => {
   it('requires Audit.View: without it shows 403 and hides the menu item', async () => {
-    server.use(refreshSucceeds(), meReturns(makeUser({ permissions: [PERMISSIONS.DISCIPLINARY_CASES_VIEW] })));
+    server.use(refreshSucceeds(), meReturns(makeUser({ permissions: [PERMISSIONS.DISCIPLINARY_RECORDS_VIEW] })));
 
     renderApp('/audit');
 
