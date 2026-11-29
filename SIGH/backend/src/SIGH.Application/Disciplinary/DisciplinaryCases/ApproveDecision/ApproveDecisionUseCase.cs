@@ -10,27 +10,17 @@ public class ApproveDecisionUseCase : IApproveDecisionUseCase
 {
     private readonly IDisciplinaryCaseRepository _caseRepository;
     private readonly IApplicationDbContext _context;
-    private readonly IValidator<ApproveDecisionRequest> _validator;
 
     public ApproveDecisionUseCase(
         IDisciplinaryCaseRepository caseRepository,
-        IApplicationDbContext context,
-        IValidator<ApproveDecisionRequest> validator)
+        IApplicationDbContext context)
     {
         _caseRepository = caseRepository;
         _context = context;
-        _validator = validator;
     }
 
     public async Task<Result<ApproveDecisionResponse>> ExecuteAsync(ApproveDecisionRequest request, CancellationToken cancellationToken = default)
     {
-        var validationResult = await _validator.ValidateAsync(request, cancellationToken);
-        if (!validationResult.IsValid)
-        {
-            var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
-            return Result<ApproveDecisionResponse>.Failure(string.Join("; ", errors));
-        }
-
         var disciplinaryCase = await _caseRepository.GetByIdWithDetailsAsync(request.DisciplinaryCaseId, cancellationToken);
         if (disciplinaryCase == null)
         {

@@ -10,27 +10,17 @@ public class OpenCaseUseCase : IOpenCaseUseCase
 {
     private readonly IDisciplinaryCaseRepository _caseRepository;
     private readonly IApplicationDbContext _context;
-    private readonly IValidator<OpenCaseRequest> _validator;
 
     public OpenCaseUseCase(
         IDisciplinaryCaseRepository caseRepository,
-        IApplicationDbContext context,
-        IValidator<OpenCaseRequest> validator)
+        IApplicationDbContext context)
     {
         _caseRepository = caseRepository;
         _context = context;
-        _validator = validator;
     }
 
     public async Task<Result<OpenCaseResponse>> ExecuteAsync(OpenCaseRequest request, CancellationToken cancellationToken = default)
     {
-        var validationResult = await _validator.ValidateAsync(request, cancellationToken);
-        if (!validationResult.IsValid)
-        {
-            var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
-            return Result<OpenCaseResponse>.Failure(string.Join("; ", errors));
-        }
-
         var disciplinaryCase = await _caseRepository.GetByIdAsync(request.DisciplinaryCaseId, cancellationToken);
         if (disciplinaryCase == null)
         {

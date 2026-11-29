@@ -34,8 +34,7 @@ public class DisciplinaryCaseLifecycleUseCaseTests
         var caseObj = DisciplinaryCase.Create("PROC-100", Guid.NewGuid(), "Título", "Descrição", DateTimeOffset.UtcNow, Guid.NewGuid());
         _caseRepositoryMock.Setup(r => r.GetByIdAsync(caseObj.Id, It.IsAny<CancellationToken>())).ReturnsAsync(caseObj);
 
-        var validator = new OpenCaseValidator();
-        var useCase = new OpenCaseUseCase(_caseRepositoryMock.Object, _contextMock.Object, validator);
+        var useCase = new OpenCaseUseCase(_caseRepositoryMock.Object, _contextMock.Object);
 
         var request = new OpenCaseRequest(caseObj.Id, Guid.NewGuid());
 
@@ -59,8 +58,7 @@ public class DisciplinaryCaseLifecycleUseCaseTests
 
         _caseRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync(caseObj.Id, It.IsAny<CancellationToken>())).ReturnsAsync(caseObj);
 
-        var validator = new StartInvestigationValidator();
-        var useCase = new StartInvestigationUseCase(_caseRepositoryMock.Object, _contextMock.Object, validator);
+        var useCase = new StartInvestigationUseCase(_caseRepositoryMock.Object, _contextMock.Object);
 
         var request = new StartInvestigationRequest(caseObj.Id, Guid.NewGuid());
 
@@ -88,8 +86,7 @@ public class DisciplinaryCaseLifecycleUseCaseTests
 
         _caseRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync(caseObj.Id, It.IsAny<CancellationToken>())).ReturnsAsync(caseObj);
 
-        var validator = new SubmitCaseForDecisionValidator();
-        var useCase = new SubmitCaseForDecisionUseCase(_caseRepositoryMock.Object, _contextMock.Object, validator);
+        var useCase = new SubmitCaseForDecisionUseCase(_caseRepositoryMock.Object, _contextMock.Object);
 
         var request = new SubmitCaseForDecisionRequest(caseObj.Id, Guid.NewGuid());
 
@@ -125,8 +122,7 @@ public class DisciplinaryCaseLifecycleUseCaseTests
 
         _caseRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync(caseObj.Id, It.IsAny<CancellationToken>())).ReturnsAsync(caseObj);
 
-        var validator = new ApproveDecisionValidator();
-        var useCase = new ApproveDecisionUseCase(_caseRepositoryMock.Object, _contextMock.Object, validator);
+        var useCase = new ApproveDecisionUseCase(_caseRepositoryMock.Object, _contextMock.Object);
 
         var request = new ApproveDecisionRequest(caseObj.Id, Guid.NewGuid());
 
@@ -163,8 +159,7 @@ public class DisciplinaryCaseLifecycleUseCaseTests
 
         _caseRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync(caseObj.Id, It.IsAny<CancellationToken>())).ReturnsAsync(caseObj);
 
-        var validator = new RejectDecisionValidator();
-        var useCase = new RejectDecisionUseCase(_caseRepositoryMock.Object, _contextMock.Object, validator);
+        var useCase = new RejectDecisionUseCase(_caseRepositoryMock.Object, _contextMock.Object);
 
         var request = new RejectDecisionRequest(caseObj.Id, Guid.NewGuid(), "Falta de fundamentação probatória.");
 
@@ -194,8 +189,7 @@ public class DisciplinaryCaseLifecycleUseCaseTests
 
         _caseRepositoryMock.Setup(r => r.GetPagedAsync(query, It.IsAny<CancellationToken>())).ReturnsAsync(paged);
 
-        var validator = new GetDisciplinaryCasesValidator();
-        var useCase = new GetDisciplinaryCasesUseCase(_caseRepositoryMock.Object, validator);
+        var useCase = new GetDisciplinaryCasesUseCase(_caseRepositoryMock.Object);
 
         // Act
         var result = await useCase.ExecuteAsync(query);

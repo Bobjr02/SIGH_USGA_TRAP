@@ -10,27 +10,17 @@ public class ActivateInfractionTypeUseCase : IActivateInfractionTypeUseCase
 {
     private readonly IInfractionTypeRepository _infractionTypeRepository;
     private readonly IApplicationDbContext _context;
-    private readonly IValidator<ActivateInfractionTypeRequest> _validator;
 
     public ActivateInfractionTypeUseCase(
         IInfractionTypeRepository infractionTypeRepository,
-        IApplicationDbContext context,
-        IValidator<ActivateInfractionTypeRequest> validator)
+        IApplicationDbContext context)
     {
         _infractionTypeRepository = infractionTypeRepository;
         _context = context;
-        _validator = validator;
     }
 
     public async Task<Result<ActivateInfractionTypeResponse>> ExecuteAsync(ActivateInfractionTypeRequest request, CancellationToken cancellationToken = default)
     {
-        var validationResult = await _validator.ValidateAsync(request, cancellationToken);
-        if (!validationResult.IsValid)
-        {
-            var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
-            return Result<ActivateInfractionTypeResponse>.Failure(string.Join("; ", errors));
-        }
-
         var infractionType = await _infractionTypeRepository.GetByIdAsync(request.Id, cancellationToken);
         if (infractionType == null)
         {
