@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { test, type Page } from '@playwright/test';
 import { login, profile, selectCompany, settle } from './support/demo';
 import { DETAILS, openDetail } from './support/pages';
-import { attachableRecord, EMPLOYEES_FILE, HISTORY_FILE, otherCompanyPreview } from './support/files';
+import { attachableRecord, EMPLOYEES_FILE, HISTORY_FILE, otherCompanyPreview, trapicheExportPreview, trapicheUnitsFilter } from './support/files';
 
 // Capturas para o dono do produto (SIGH/docs/telas), deviceScaleFactor 1, temas escuro e claro;
 // login e painel também em largura de celular (390 px). Só roda com SIGH_SCREENSHOTS=1.
@@ -57,6 +57,19 @@ const SCREENS: { file: string; who: string; path?: string; detail?: string; prep
     prepare: (page) => selectCompany(page, 'Todas'),
   },
   { file: '19-importacao-outra-empresa', who: 'admin.trap', path: '/employees/import', prepare: otherCompanyPreview },
+  // Chaves organizacionais da Trapiche: a exportação dela (TRAP, TRAP180, TRAP220, TRAP230 e 2 autônomos TRAPAUT ignorados)
+  // e as chaves oficiais no filtro de gerência da lista de funcionários.
+  { file: '26-importar-funcionarios-trapiche', who: 'admin.trap', path: '/employees/import', prepare: trapicheExportPreview },
+  {
+    file: '27-funcionarios-trapiche',
+    who: 'juridico',
+    path: '/employees',
+    prepare: async (page) => {
+      await selectCompany(page, 'Trapiche');
+      await settle(page);
+      await trapicheUnitsFilter(page);
+    },
+  },
   // Modo "Todas" nas telas de administração (admin.grupo, nas duas empresas): coluna Empresa e importações só para consulta.
   { file: '20-usuarios-modo-todas', who: 'admin.grupo', path: '/admin/usuarios', prepare: (page) => selectCompany(page, 'Todas') },
   { file: '21-importar-funcionarios-modo-todas', who: 'admin.grupo', path: '/employees/import', prepare: (page) => selectCompany(page, 'Todas') },
