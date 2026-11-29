@@ -226,7 +226,8 @@ public class MixedProfilesTests : IClassFixture<CustomWebApplicationFactory>
             Sees: s => Ids(s.TrapHistoryBatch), Hides: s => [s.UsgaHistoryBatch.ToString(), s.UsgaName]),
         ["Usuários (lista)"] = new("/api/v1/users?pageSize=100",
             Sees: _ => [S.TrapAdmin, S.TrapRegistrar, S.TrapApprover, S.RegistrarUsgaManagerTrap],
-            Hides: s => [S.UsgaRegistrar, S.UsgaApprover, "admin@sigh.test", s.UsgaName]),
+            // Entre aspas: o e-mail da fixture inteiro (sem aspas, "admin@sigh.test" acharia "pm.so-trap.admin@sigh.test").
+            Hides: s => [S.UsgaRegistrar, S.UsgaApprover, "\"admin@sigh.test\"", s.UsgaName]),
         ["Usuários (detalhe, só da Trapiche)"] = new("/api/v1/users/{TrapRegistrarId}"),
         ["Usuários (detalhe, só da USGA)"] = new("/api/v1/users/{UsgaRegistrarId}", HttpStatusCode.NotFound),
         ["Usuários (perfis e gerências de quem está nas duas)"] = new("/api/v1/users/{RegistrarUsgaManagerTrapId}/access",

@@ -120,7 +120,7 @@ public class MultiCompanyRulesTests : IntegrationTestBase
         using var usga = await AccessTestHelpers.FixtureAdminAsync(Factory);
 
         var trapList = await trap.GetStringAsync("/api/v1/users?pageSize=100");
-        trapList.Should().NotContain("auxiliar.usga@sigh.test").And.NotContain("admin@sigh.test");
+        trapList.Should().NotContain("\"auxiliar.usga@sigh.test\"").And.NotContain("\"admin@sigh.test\""); // e-mails inteiros, entre aspas
         (await trap.GetAsync($"/api/v1/users/{usgaOnly.Id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await trap.GetAsync($"/api/v1/users/{usgaOnly.Id}/access")).StatusCode.Should().Be(HttpStatusCode.NotFound);
 
