@@ -10,8 +10,8 @@ public sealed record SystemRoleDefinition(string Name, string Label, string Desc
 ///
 /// Regras de negócio refletidas aqui:
 /// - o Administrador gerencia acessos: NÃO lê funcionários nem medidas (nem registra ou aprova);
-/// - as permissões do processo em etapas (Disciplinary.Cases.*) não vão para nenhum perfil, exceto
-///   as de evidência (o anexo das medidas reaproveita as evidências);
+/// - o processo em etapas foi removido; das permissões Disciplinary.Cases.* só restam as de evidência
+///   (<see cref="PermissionCodes.DisciplinaryEvidences"/>), porque o anexo das medidas reaproveita as evidências;
 /// - Gestor não tem escopo total: só enxerga as gerências vinculadas a ele.
 /// </summary>
 public static class SystemRoles
@@ -64,7 +64,7 @@ public static class SystemRoles
             PermissionCodes.DisciplinaryRecords.ViewAll,
             PermissionCodes.DisciplinaryRecords.Register,
             PermissionCodes.Employees.View,
-            PermissionCodes.DisciplinaryCases.AddEvidence,
+            PermissionCodes.DisciplinaryEvidences.AddEvidence,
             .. Reports,
             .. OwnNotifications,
         ]),
@@ -74,8 +74,8 @@ public static class SystemRoles
             PermissionCodes.DisciplinaryRecords.ViewAll,
             PermissionCodes.DisciplinaryRecords.Approve,
             PermissionCodes.Employees.View,
-            PermissionCodes.DisciplinaryCases.AddEvidence,
-            PermissionCodes.DisciplinaryCases.RemoveEvidence,
+            PermissionCodes.DisciplinaryEvidences.AddEvidence,
+            PermissionCodes.DisciplinaryEvidences.RemoveEvidence,
             .. Reports,
             .. OwnNotifications,
         ]),

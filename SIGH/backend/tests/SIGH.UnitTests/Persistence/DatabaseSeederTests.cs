@@ -29,7 +29,8 @@ public class DatabaseSeederTests
     /// Seeder com o serviço real do primeiro administrador. <paramref name="adminPassword"/> é a chave antiga
     /// Seed:AdminPassword: configurada ou não, é ignorada (ninguém conhece a senha do administrador).
     /// </summary>
-    private static DatabaseSeeder CreateSeeder(SighDbContext context, string? adminPassword, string? adminEmail = AdminEmail, Mock<IAccountSetupLinkSender>? links = null)
+    private static DatabaseSeeder CreateSeeder(SighDbContext context, string? adminPassword, string? adminEmail = AdminEmail, Mock<IAccountSetupLinkSender>? links = null,
+        Microsoft.Extensions.Logging.ILogger<DatabaseSeeder>? logger = null)
     {
         var settings = new Dictionary<string, string?>
         {
@@ -51,7 +52,7 @@ public class DatabaseSeederTests
             Mock.Of<SIGH.Application.Email.IEmailOutbox>(), Mock.Of<ISecurityAuditLogger>(), Options.Create(new AuthOptions { AllowedEmailDomains = ["sigh.test"] }),
             NullLogger<CompanyAdminProvisioner>.Instance);
 
-        return new DatabaseSeeder(context, hasher.Object, configuration, NullLogger<DatabaseSeeder>.Instance, provisioner);
+        return new DatabaseSeeder(context, hasher.Object, configuration, logger ?? NullLogger<DatabaseSeeder>.Instance, provisioner);
     }
 
     [Fact]
@@ -186,17 +187,97 @@ public class DatabaseSeederTests
         ]);
     }
 
+    /// <summary>Os 13 códigos do processo em etapas removido (das Disciplinary.Cases.* só ficaram as duas de evidência).</summary>
+    public static readonly string[] RemovedProcessPermissions =
+    [
+        "Disciplinary.Cases.View", "Disciplinary.Cases.Create", "Disciplinary.Cases.Open", "Disciplinary.Cases.StartInvestigation",
+        "Disciplinary.Cases.SubmitForDecision", "Disciplinary.Cases.ApproveDecision", "Disciplinary.Cases.RejectDecision",
+        "Disciplinary.Cases.AddOccurrence", "Disciplinary.Cases.AddEmployee", "Disciplinary.Cases.RecordDecision",
+        "Disciplinary.Cases.ApplyMeasure", "Disciplinary.Cases.Cancel", "Disciplinary.Cases.Conclude",
+    ];
+
     [Fact]
-    public async Task NoSeededRole_ReceivesTheStepByStepProcessPermissions_ExceptEvidence()
+    public void TheStepByStepProcessPermissions_LeftTheCode_ExceptTheEvidenceOnes()
+    {
+        var codes = PermissionCodes.All.Select(p => p.Code).ToList();
+        codes.Should().NotIntersectWith(RemovedProcessPermissions);
+        codes.Where(c => c.StartsWith("Disciplinary.Cases.", StringComparison.Ordinal))
+            .Should().BeEquivalentTo(PermissionCodes.DisciplinaryEvidences.AddEvidence, PermissionCodes.DisciplinaryEvidences.RemoveEvidence);
+    }
+
+    [Fact]
+    public async Task NoSeededRole_ReceivesTheStepByStepProcessPermissions()
     {
         await using var context = CreateContext(Guid.NewGuid().ToString());
         await CreateSeeder(context, "SenhaForte@123").SeedAsync();
 
         var granted = await context.RolePermissions.Select(rp => rp.Permission.Code).Distinct().ToListAsync();
-        var legacy = typeof(PermissionCodes.DisciplinaryCases).GetFields()
-            .Select(f => (string)f.GetValue(null)!)
-            .Except([PermissionCodes.DisciplinaryCases.AddEvidence, PermissionCodes.DisciplinaryCases.RemoveEvidence]);
-        granted.Should().NotIntersectWith(legacy);
+        granted.Should().NotIntersectWith(RemovedProcessPermissions);
+        (await context.Permissions.Select(p => p.Code).ToListAsync()).Should().NotIntersectWith(RemovedProcessPermissions);
+    }
+
+    [Fact]
+    public async Task ExistingDatabase_WithTheProcessPermissions_LosesThemFromEveryRole_AndLogsIt()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        await using (var context = CreateContext(dbName))
+        {
+            // Banco antigo: o Administrator com tudo (como o seed antigo dava), o RH – Registro com a de evidência e um
+            // perfil que não é de sistema com as do processo.
+            var admin = new Role { Name = SystemRoles.Administrator, Description = "antigo" };
+            var registrar = new Role { Name = SystemRoles.HrRegistrar, Description = "antigo" };
+            var custom = new Role { Name = "Comissao", Description = "perfil criado à mão" };
+            context.Roles.AddRange(admin, registrar, custom);
+            foreach (var code in RemovedProcessPermissions.Append(PermissionCodes.DisciplinaryEvidences.AddEvidence))
+            {
+                var permission = new Permission { Code = code, Name = code, Description = code };
+                context.Permissions.Add(permission);
+                context.RolePermissions.Add(new RolePermission { RoleId = admin.Id, PermissionId = permission.Id });
+                if (code == PermissionCodes.DisciplinaryEvidences.AddEvidence)
+                    context.RolePermissions.Add(new RolePermission { RoleId = registrar.Id, PermissionId = permission.Id });
+                else if (code is "Disciplinary.Cases.View" or "Disciplinary.Cases.Create")
+                    context.RolePermissions.Add(new RolePermission { RoleId = custom.Id, PermissionId = permission.Id });
+            }
+            await context.SaveChangesAsync();
+        }
+
+        var logger = new ListLogger();
+        await using (var context = CreateContext(dbName))
+        {
+            await CreateSeeder(context, "SenhaForte@123", logger: logger).SeedAsync();
+
+            // Nenhum perfil fica com as do processo; a de evidência continua no RH – Registro.
+            (await context.RolePermissions.Select(rp => rp.Permission.Code).ToListAsync()).Should().NotIntersectWith(RemovedProcessPermissions);
+            (await PermissionsOf(context, SystemRoles.HrRegistrar)).Should().Contain(PermissionCodes.DisciplinaryEvidences.AddEvidence);
+            (await PermissionsOf(context, "Comissao")).Should().BeEmpty();
+
+            // Retirada lógica: os vínculos e as permissões ficam na história, excluídos.
+            var removed = await context.RolePermissions.IgnoreQueryFilters().Include(rp => rp.Permission).Include(rp => rp.Role)
+                .Where(rp => RemovedProcessPermissions.Contains(rp.Permission.Code)).ToListAsync();
+            removed.Should().HaveCount(RemovedProcessPermissions.Length + 2).And.OnlyContain(rp => rp.IsDeleted);
+            (await context.Permissions.IgnoreQueryFilters().Where(p => RemovedProcessPermissions.Contains(p.Code)).ToListAsync())
+                .Should().HaveCount(RemovedProcessPermissions.Length).And.OnlyContain(p => p.IsDeleted);
+        }
+
+        logger.Messages.Should().Contain(m => m.StartsWith("Seed: 13 permissões que saíram do código foram desativadas: Disciplinary.Cases.AddEmployee"));
+        logger.Messages.Should().Contain($"Seed: perfil Administrator: 13 permissões que saíram do código retiradas: {string.Join(", ", RemovedProcessPermissions.Order(StringComparer.Ordinal))}.");
+        logger.Messages.Should().Contain("Seed: perfil Comissao: 2 permissões que saíram do código retiradas: Disciplinary.Cases.Create, Disciplinary.Cases.View.");
+        logger.Messages.Should().NotContain(m => m.StartsWith("Seed: perfil HrRegistrar: ") && m.Contains("saíram do código"));
+
+        // Segunda inicialização: nada mais a retirar.
+        var again = new ListLogger();
+        await using (var context = CreateContext(dbName))
+            await CreateSeeder(context, "SenhaForte@123", logger: again).SeedAsync();
+        again.Messages.Should().NotContain(m => m.Contains("saíram do código"));
+    }
+
+    private sealed class ListLogger : Microsoft.Extensions.Logging.ILogger<DatabaseSeeder>
+    {
+        public List<string> Messages { get; } = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Messages.Add(formatter(state, exception));
     }
 
     [Fact]

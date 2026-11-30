@@ -157,8 +157,9 @@ public sealed class DatabaseSeeder
             result.Add(permission);
         }
 
-        // Permissão que saiu do código (ex.: Disciplinary.Reports.ViewCases, dos relatórios antigos removidos): exclusão
-        // lógica. Os perfis do sistema já a perdem em SyncRolePermissionsAsync.
+        // Permissão que saiu do código (ex.: Disciplinary.Reports.ViewCases, dos relatórios antigos, e as
+        // Disciplinary.Cases.* do processo em etapas removido): exclusão lógica da permissão e retirada (também lógica,
+        // auditada) dos vínculos com QUALQUER perfil, inclusive um que não seja de sistema.
         var codes = PermissionCodes.All.Select(p => p.Code).ToHashSet(StringComparer.Ordinal);
         var obsolete = existing.Values.Where(p => !p.IsDeleted && !codes.Contains(p.Code)).ToList();
         foreach (var permission in obsolete)
@@ -167,12 +168,45 @@ public sealed class DatabaseSeeder
             permission.DeletedAt = DateTimeOffset.UtcNow;
         }
         if (obsolete.Count > 0)
-            _logger.LogInformation("Seed: {Count} permissões que saíram do código foram desativadas.", obsolete.Count);
+            _logger.LogInformation("Seed: {Count} permissões que saíram do código foram desativadas: {Codes}.",
+                obsolete.Count, string.Join(", ", obsolete.Select(p => p.Code).Order(StringComparer.Ordinal)));
+
+        await RevokeObsoletePermissionsAsync(existing.Values.Where(p => !codes.Contains(p.Code)).ToList(), cancellationToken);
 
         if (inserted > 0)
             _logger.LogInformation("Seed: {Count} permissões inseridas.", inserted);
 
         return result;
+    }
+
+    /// <summary>
+    /// Retira dos perfis os vínculos ainda vigentes com permissões que saíram do código, um log por perfil com os
+    /// códigos retirados. Idempotente: na segunda inicialização não há o que retirar.
+    /// </summary>
+    private async Task RevokeObsoletePermissionsAsync(IReadOnlyList<Permission> obsolete, CancellationToken cancellationToken)
+    {
+        if (obsolete.Count == 0)
+            return;
+
+        var ids = obsolete.Select(p => p.Id).ToList();
+        var codeById = obsolete.ToDictionary(p => p.Id, p => p.Code);
+        var links = await _context.RolePermissions
+            .IgnoreQueryFilters()
+            .Include(rp => rp.Role)
+            .Where(rp => !rp.IsDeleted && ids.Contains(rp.PermissionId))
+            .ToListAsync(cancellationToken);
+
+        foreach (var group in links.GroupBy(l => l.Role.Name).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            foreach (var link in group)
+            {
+                link.IsDeleted = true;
+                link.DeletedAt = DateTimeOffset.UtcNow;
+            }
+            _logger.LogInformation(
+                "Seed: perfil {Role}: {Count} permissões que saíram do código retiradas: {Codes}.",
+                group.Key, group.Count(), string.Join(", ", group.Select(l => codeById[l.PermissionId]).Order(StringComparer.Ordinal)));
+        }
     }
 
     private async Task<Dictionary<string, Role>> EnsureSystemRolesAsync(IReadOnlyList<Permission> permissions, CancellationToken cancellationToken)
@@ -214,7 +248,7 @@ public sealed class DatabaseSeeder
     /// <summary>
     /// Deixa o perfil com EXATAMENTE as permissões da definição: concede as que faltam e retira
     /// (exclusão lógica, auditada) as que sobram — é assim que o Administrador de bancos antigos
-    /// perde as permissões de medida e do processo em etapas.
+    /// perde as permissões de medida.
     /// </summary>
     private async Task SyncRolePermissionsAsync(
         Role role,

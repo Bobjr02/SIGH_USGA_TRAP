@@ -106,23 +106,9 @@ public static class DependencyInjection
         services.AddScoped<SIGH.Application.Disciplinary.InfractionTypes.ActivateInfractionType.IActivateInfractionTypeUseCase, SIGH.Application.Disciplinary.InfractionTypes.ActivateInfractionType.ActivateInfractionTypeUseCase>();
         services.AddScoped<SIGH.Application.Disciplinary.InfractionTypes.DeactivateInfractionType.IDeactivateInfractionTypeUseCase, SIGH.Application.Disciplinary.InfractionTypes.DeactivateInfractionType.DeactivateInfractionTypeUseCase>();
 
-        // Registro de Casos de Uso do Módulo Disciplinar - DisciplinaryCases
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.CreateDisciplinaryCase.ICreateDisciplinaryCaseUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.CreateDisciplinaryCase.CreateDisciplinaryCaseUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.OpenCase.IOpenCaseUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.OpenCase.OpenCaseUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.StartInvestigation.IStartInvestigationUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.StartInvestigation.StartInvestigationUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.SubmitCaseForDecision.ISubmitCaseForDecisionUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.SubmitCaseForDecision.SubmitCaseForDecisionUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.ApproveDecision.IApproveDecisionUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.ApproveDecision.ApproveDecisionUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.RejectDecision.IRejectDecisionUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.RejectDecision.RejectDecisionUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.GetDisciplinaryCaseById.IGetDisciplinaryCaseByIdUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.GetDisciplinaryCaseById.GetDisciplinaryCaseByIdUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.GetDisciplinaryCases.IGetDisciplinaryCasesUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.GetDisciplinaryCases.GetDisciplinaryCasesUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.AddOccurrence.IAddOccurrenceUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.AddOccurrence.AddOccurrenceUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.AddEmployee.IAddEmployeeToCaseUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.AddEmployee.AddEmployeeToCaseUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.AddEvidence.IAddEvidenceUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.AddEvidence.AddEvidenceUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.RecordDecision.IRecordDecisionUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.RecordDecision.RecordDecisionUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.ApplyMeasure.IApplyMeasureUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.ApplyMeasure.ApplyMeasureUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.CancelDisciplinaryCase.ICancelDisciplinaryCaseUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.CancelDisciplinaryCase.CancelDisciplinaryCaseUseCase>();
-        services.AddScoped<SIGH.Application.Disciplinary.DisciplinaryCases.ConcludeDisciplinaryCase.IConcludeDisciplinaryCaseUseCase, SIGH.Application.Disciplinary.DisciplinaryCases.ConcludeDisciplinaryCase.ConcludeDisciplinaryCaseUseCase>();
-
+        // Evidências (anexos das medidas): o registro dos metadados; o arquivo fica nos casos de uso de Evidences.
+        // O processo em etapas (/api/v1/disciplinary-cases) foi removido: o SIGH só registra e aprova medidas.
+        services.AddScoped<SIGH.Application.Disciplinary.Evidences.IAddEvidenceUseCase, SIGH.Application.Disciplinary.Evidences.AddEvidenceUseCase>();
 
         // Registro de Casos de Uso do Módulo de Notificações
         services.AddScoped<SIGH.Application.Notifications.UseCases.IGetUserNotificationsUseCase, SIGH.Application.Notifications.UseCases.GetUserNotificationsUseCase>();

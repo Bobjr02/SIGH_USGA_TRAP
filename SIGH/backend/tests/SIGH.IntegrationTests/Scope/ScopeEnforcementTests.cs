@@ -5,10 +5,10 @@ using System.Text.Json;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using SIGH.Api.Contracts.Disciplinary;
+using SIGH.Api.Controllers;
 using SIGH.Application.Common.Authorization;
 using SIGH.Application.Common.Models;
-using SIGH.Application.Disciplinary.DisciplinaryCases.AddEvidence;
+using SIGH.Application.Disciplinary.Evidences;
 using SIGH.Application.Disciplinary.Records;
 using SIGH.Domain.Disciplinary.Enums;
 using SIGH.Domain.Entities;
@@ -83,8 +83,6 @@ public class ScopeEnforcementTests : IntegrationTestBase
         // Só a medida pendente da USGA131 conta; a da USGA132 já foi aprovada.
         ["/api/v1/disciplinary-records/pending-count"] = new ScopeCase(Number(_ => "/api/v1/disciplinary-records/pending-count", d => d.GetInt32(), 1)),
 
-        ["/api/v1/disciplinary-cases"] = new ScopeCase(Contains(_ => "/api/v1/disciplinary-cases?pageSize=100", s => s.Record131.ToString())),
-        ["/api/v1/disciplinary-cases/{id:guid}"] = new ScopeCase(Found(s => $"/api/v1/disciplinary-cases/{s.Record131}")),
         ["/api/v1/disciplinary-cases/{id:guid}/audit-trail"] = new ScopeCase(Found(s => $"/api/v1/disciplinary-cases/{s.Record131}/audit-trail")),
         ["/api/v1/disciplinary-cases/{caseId:guid}/evidences/{evidenceId:guid}/file"] =
             new ScopeCase(Found(s => $"/api/v1/disciplinary-cases/{s.Record131}/evidences/{s.Evidence131}/file")),
@@ -184,10 +182,10 @@ public class ScopeEnforcementTests : IntegrationTestBase
         await AccessTestHelpers.CreateUserAsync(Factory, "juridico@sigh.test", SystemRoles.Legal);
 
         // Gestores: perfil Gestor real + um perfil de teste SEM escopo total que libera as rotas que o
-        // Gestor não tem (processo legado, auditoria, notificações e o contador de aprovação),
+        // Gestor não tem (auditoria, notificações e o contador de aprovação),
         // para que cada rota com escopo seja exercitada por um usuário limitado às próprias gerências.
         var extras = await CreateRoleAsync("IntegrationTests.ScopedExtras",
-            PermissionCodes.DisciplinaryCases.View, PermissionCodes.Audit.View, PermissionCodes.Notifications.View,
+            PermissionCodes.Audit.View, PermissionCodes.Notifications.View,
             PermissionCodes.Notifications.Read, PermissionCodes.DisciplinaryRecords.Approve);
         var g131 = await AccessTestHelpers.CreateUserAsync(Factory, "gestor131@sigh.test", [new RoleGrant(SystemRoles.Manager), new RoleGrant(extras)], "USGA131");
         var g132 = await AccessTestHelpers.CreateUserAsync(Factory, "gestor132@sigh.test", [new RoleGrant(SystemRoles.Manager), new RoleGrant(extras)], "USGA132");
@@ -202,7 +200,7 @@ public class ScopeEnforcementTests : IntegrationTestBase
             (await approver.PostAsync($"/api/v1/disciplinary-records/{id}/approve", null)).EnsureSuccessStatusCode();
 
         var created = await registrar.PostAsJsonAsync($"/api/v1/disciplinary-cases/{r131.Summary.Id}/evidences",
-            new AddEvidenceHttpRequest(EvidenceType.Document, "Carta assinada", DateTimeOffset.UtcNow));
+            new DisciplinaryCasesController.AddEvidenceHttpRequest(EvidenceType.Document, "Carta assinada", DateTimeOffset.UtcNow));
         created.EnsureSuccessStatusCode();
         var evidenceId = (await created.Content.ReadFromJsonAsync<Result<AddEvidenceResponse>>())!.Data!.Id;
         using (var form = new MultipartFormDataContent())

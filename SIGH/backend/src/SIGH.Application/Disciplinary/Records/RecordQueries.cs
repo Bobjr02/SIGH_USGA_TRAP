@@ -277,8 +277,8 @@ public sealed partial class RecordQueries : IRecordQueries
         var canReview = pending && await CanWriteAsync(row.CompanyId, PermissionCodes.DisciplinaryRecords.Approve, cancellationToken)
                         && me != entity.OpenedByUserId && me != currentDecider;
         var canRegister = await CanWriteAsync(row.CompanyId, PermissionCodes.DisciplinaryRecords.Register, cancellationToken);
-        var canAttach = await CanWriteAsync(row.CompanyId, PermissionCodes.DisciplinaryCases.AddEvidence, cancellationToken);
-        var canRemoveEvidence = await CanWriteAsync(row.CompanyId, PermissionCodes.DisciplinaryCases.RemoveEvidence, cancellationToken);
+        var canAttach = await CanWriteAsync(row.CompanyId, PermissionCodes.DisciplinaryEvidences.AddEvidence, cancellationToken);
+        var canRemoveEvidence = await CanWriteAsync(row.CompanyId, PermissionCodes.DisciplinaryEvidences.RemoveEvidence, cancellationToken);
         // Anexos: pendente, aprovada ou histórico (carta assinada antiga); nunca cancelada.
         var attachable = summary.Status is RecordStatus.PendingApproval or RecordStatus.Approved or RecordStatus.Historical;
 

@@ -16,10 +16,10 @@ const GuardedRoutes = () => (
     <Route element={<ProtectedRoute />}>
       <Route path="/secret" element={<h1>Área protegida</h1>} />
       <Route
-        path="/cases"
+        path="/lista"
         element={
-          <RequirePermission permission={PERMISSIONS.DISCIPLINARY_CASES_VIEW}>
-            <h1>Lista de processos</h1>
+          <RequirePermission permission={PERMISSIONS.DISCIPLINARY_RECORDS_VIEW}>
+            <h1>Lista de medidas</h1>
           </RequirePermission>
         }
       />
@@ -59,18 +59,18 @@ describe('RequirePermission', () => {
   it('shows the 403 page when the user lacks the permission', async () => {
     server.use(refreshSucceeds(), meReturns(makeUser({ permissions: [PERMISSIONS.NOTIFICATIONS_READ] })));
 
-    renderApp('/cases', <GuardedRoutes />);
+    renderApp('/lista', <GuardedRoutes />);
 
     expect(await screen.findByRole('heading', { name: /403/ })).toBeInTheDocument();
-    expect(screen.queryByText('Lista de processos')).not.toBeInTheDocument();
+    expect(screen.queryByText('Lista de medidas')).not.toBeInTheDocument();
   });
 
   it('renders the content when the user has the permission', async () => {
-    server.use(refreshSucceeds(), meReturns(makeUser({ permissions: [PERMISSIONS.DISCIPLINARY_CASES_VIEW] })));
+    server.use(refreshSucceeds(), meReturns(makeUser({ permissions: [PERMISSIONS.DISCIPLINARY_RECORDS_VIEW] })));
 
-    renderApp('/cases', <GuardedRoutes />);
+    renderApp('/lista', <GuardedRoutes />);
 
-    expect(await screen.findByRole('heading', { name: 'Lista de processos' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Lista de medidas' })).toBeInTheDocument();
   });
 
   it('with anyOf, one of the permissions is enough', async () => {
@@ -84,7 +84,7 @@ describe('RequirePermission', () => {
   it('does not accept legacy ".Read" codes as ".View" (no View/Read mapping)', async () => {
     server.use(refreshSucceeds(), meReturns(makeUser({ permissions: ['Disciplinary.Cases.Read'] })));
 
-    renderApp('/cases', <GuardedRoutes />);
+    renderApp('/lista', <GuardedRoutes />);
 
     expect(await screen.findByRole('heading', { name: /403/ })).toBeInTheDocument();
   });

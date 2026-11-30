@@ -9,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SIGH.Application.Authentication.ChangePassword;
 using SIGH.Application.Common.Authorization;
-using SIGH.Application.Disciplinary.DisciplinaryCases.AddEvidence;
 using SIGH.Application.Disciplinary.Evidences;
 using SIGH.Application.Disciplinary.InfractionTypes.CreateInfractionType;
 using SIGH.Application.Disciplinary.Records;

@@ -1,6 +1,6 @@
 using SIGH.Domain.Disciplinary.Enums;
 
-namespace SIGH.Application.Disciplinary.DisciplinaryCases.AddEvidence;
+namespace SIGH.Application.Disciplinary.Evidences;
 
 public record AddEvidenceRequest(
     Guid DisciplinaryCaseId,

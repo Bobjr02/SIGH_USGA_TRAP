@@ -23,9 +23,8 @@ public static class RouteScopeClassification
         "/api/v1/disciplinary-records/stats",
         "/api/v1/disciplinary-records/export",
         "/api/v1/disciplinary-records/overview",
-        // Processos (legado, fora do menu) e trilha de auditoria de um processo
-        "/api/v1/disciplinary-cases",
-        "/api/v1/disciplinary-cases/{id:guid}",
+        // Trilha de auditoria de uma medida (o processo em etapas, que listava e detalhava
+        // /api/v1/disciplinary-cases, foi removido)
         "/api/v1/disciplinary-cases/{id:guid}/audit-trail",
         // Download de evidências (anexos das medidas)
         "/api/v1/disciplinary-cases/{caseId:guid}/evidences/{evidenceId:guid}/file",
